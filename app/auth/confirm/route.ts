@@ -10,15 +10,20 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get('type') as EmailOtpType | null
   const code = searchParams.get('code')
 
-  // Keep "next" only when it points to this site
-  const target = URL.parse(searchParams.get('next') ?? '/', origin)
-  const next =
-    target &&
-    ['http:', 'https:'].includes(target.protocol) &&
-    target.host === host &&
-    !target.pathname.startsWith('//')
-      ? `${target.pathname}${target.search}${target.hash}`
-      : '/'
+  // Keep "next" only when it points to this site (new URL works on Node 20+ too)
+  let next = '/'
+  try {
+    const target = new URL(searchParams.get('next') ?? '/', origin)
+    if (
+      ['http:', 'https:'].includes(target.protocol) &&
+      target.host === host &&
+      !target.pathname.startsWith('//')
+    ) {
+      next = `${target.pathname}${target.search}${target.hash}`
+    }
+  } catch {
+    next = '/'
+  }
 
   const supabase = await createClient()
 

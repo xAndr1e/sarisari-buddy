@@ -53,11 +53,11 @@ SariSariBuddy uses **Supabase Auth** with the official **`@supabase/ssr`** packa
   - Protects `/dashboard` and redirects to `/login?next=...` when unauthenticated.
   - Redirects authenticated users away from auth pages (except `/reset-password` and `/auth/*` callback routes).
 - **Auth mutations (server actions):** `actions/auth.ts`
-  - `loginAction` — `signInWithPassword`, then redirects to dashboard (or safe `next` path)
-  - `registerAction` — `signUp` with email redirect to `/auth/confirm?next=/dashboard`
-  - `forgotPasswordAction` — `resetPasswordForEmail` with redirect to `/auth/confirm?next=/reset-password`
-  - `resetPasswordAction` — validates recovery session, `updateUser({ password })`, signs out, redirects to login
-  - `logoutAction` — signs out and redirects to login
+  - `loginAction` ï¿½ `signInWithPassword`, then redirects to dashboard (or safe `next` path)
+  - `registerAction` ï¿½ `signUp` with email redirect to `/auth/confirm?next=/dashboard`
+  - `forgotPasswordAction` ï¿½ `resetPasswordForEmail` with redirect to `/auth/confirm?next=/reset-password`
+  - `resetPasswordAction` ï¿½ validates recovery session, `updateUser({ password })`, signs out, redirects to login
+  - `logoutAction` ï¿½ signs out and redirects to login
 - **Auth callback route:** `app/auth/confirm/route.ts`
   - Supports PKCE `code` exchange and token-hash `verifyOtp` flows.
   - Validates the `next` redirect target to same-origin paths only.
@@ -168,6 +168,17 @@ npm run lint    # Run ESLint
 npm run build   # Production build
 npm run start   # Start production server
 ```
+
+### Production deployment notes
+
+- Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL` in your hosting provider **before building/deploying**. `NEXT_PUBLIC_*` variables are baked into the client/production build; changing them at runtime alone is not enough â€” redeploy/rebuild after changing them.
+- Set `NEXT_PUBLIC_SITE_URL` to your production origin (e.g. `https://your-domain.com`, no trailing slash) so email confirmation/reset links point to the correct host.
+- Add your production origin and `https://your-domain.com/auth/confirm` to Supabase **Authentication > URL Configuration > Redirect URLs**.
+- If you see a production-only 500 error:
+  - Check your hosting platform server logs (Vercel: Deployments > Runtime Logs; other hosts: app/server logs).
+  - If logs mention `Missing Supabase configuration`, rebuild/redeploy with the required environment variables.
+  - If `/auth/confirm` fails with `URL.parse is not a function`, deploy the current version (it now uses `new URL`, compatible with Node 20+).
+
 
 ## Project structure (auth-relevant)
 
