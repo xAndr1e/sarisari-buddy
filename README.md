@@ -1,36 +1,269 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SariSariBuddy
 
-## Getting Started
+A mobile-first sales and inventory management web application for Filipino sari-sari stores. SariSariBuddy is designed to make recording sales, monitoring stock, and reviewing daily performance simple and accessible.
 
-First, run the development server:
+## Project Goals
+
+- Simplify daily sales recording through a quick product tally.
+- Automatically deduct stock when a sale is confirmed.
+- Track inventory and identify low-stock products.
+- Generate daily sales summaries and estimated gross profit.
+- Provide a friendly, easy-to-use interface for store owners.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | Next.js (App Router), TypeScript |
+| Styling | Tailwind CSS |
+| Backend | Express.js, TypeScript (planned/preserved architecture) |
+| Database | Supabase (PostgreSQL) |
+| Authentication | Supabase Auth (`@supabase/ssr`, cookie-based SSR sessions) |
+| Frontend hosting | Vercel (planned) |
+| Backend hosting | Render (planned) |
+| Version control | Git, GitHub |
+
+## Authentication (Implemented)
+
+SariSariBuddy uses **Supabase Auth** with the official **`@supabase/ssr`** package for cookie-based server-side sessions in Next.js.
+
+### Implemented features
+
+- [x] Registration (full name, email, password, confirm password)
+- [x] Login (email/password)
+- [x] Logout (server action + Supabase sign out)
+- [x] Forgot password (reset email request)
+- [x] Reset password (new password + confirmation)
+- [x] Email confirmation / recovery callback route (`/auth/confirm`)
+- [x] Protected dashboard route (`/dashboard`)
+- [x] Session refresh in Next.js `proxy.ts` (Next.js 16 proxy convention)
+- [x] Redirect unauthenticated users to login
+- [x] Redirect authenticated users away from login/register/forgot-password pages
+- [x] Friendly validation and auth error messages
+- [x] Loading/pending states on form submission
+- [x] Password visibility toggles
+- [x] Mobile-first auth UI matching SariSariBuddy branding
+
+### Authentication architecture
+
+- **Browser client:** `lib/supabase/client.ts` (`createBrowserClient`)
+- **Server client:** `lib/supabase/server.ts` (`createServerClient` + Next.js cookies)
+- **Session refresh / route protection:** `lib/supabase/proxy.ts` + root `proxy.ts`
+  - Calls `supabase.auth.getClaims()` to validate/refresh the session cookie.
+  - Protects `/dashboard` and redirects to `/login?next=...` when unauthenticated.
+  - Redirects authenticated users away from auth pages (except `/reset-password` and `/auth/*` callback routes).
+- **Auth mutations (server actions):** `actions/auth.ts`
+  - `loginAction` — `signInWithPassword`, then redirects to dashboard (or safe `next` path)
+  - `registerAction` — `signUp` with email redirect to `/auth/confirm?next=/dashboard`
+  - `forgotPasswordAction` — `resetPasswordForEmail` with redirect to `/auth/confirm?next=/reset-password`
+  - `resetPasswordAction` — validates recovery session, `updateUser({ password })`, signs out, redirects to login
+  - `logoutAction` — signs out and redirects to login
+- **Auth callback route:** `app/auth/confirm/route.ts`
+  - Supports PKCE `code` exchange and token-hash `verifyOtp` flows.
+  - Validates the `next` redirect target to same-origin paths only.
+- **UI:** `features/auth/components/*` + `app/(auth)/*` pages.
+
+### Authentication flow
+
+1. **Register:** user submits full name/email/password -> server action calls Supabase `signUp` -> Supabase sends confirmation email (when confirmations are enabled) -> user clicks link -> `/auth/confirm` verifies/exchanges token -> user lands on dashboard.
+2. **Login:** user submits email/password -> server action calls `signInWithPassword` -> session cookies are set -> redirect to `/dashboard`.
+3. **Forgot password:** user submits email -> server action calls `resetPasswordForEmail` -> Supabase sends recovery link -> `/auth/confirm` establishes recovery session -> redirect to `/reset-password`.
+4. **Reset password:** user submits new password -> server action verifies claims/session -> updates password -> signs out -> redirects to `/login?message=password-updated`.
+5. **Logout:** logout form submits server action -> Supabase sign out -> redirect to `/login`.
+6. **Session persistence:** proxy refreshes tokens via `getClaims()` on requests; protected pages also verify claims server-side.
+
+## Required environment variables
+
+Create `.env.local` (or configure hosting environment variables) using `.env.example`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
+
+# Optional but recommended for correct email redirect URLs in deployed environments
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Notes:
+- Use the Supabase **Project URL** and **publishable/anon key** (safe for browser use with RLS).
+- Never expose `service_role` / secret keys to the browser or commit them.
+- `.env*` files are ignored by git (except `.env.example`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase setup instructions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 1. Project configuration
 
-## Learn More
+1. Open your Supabase project dashboard.
+2. Go to **Project Settings > API**.
+3. Copy the **Project URL** and **Publishable key** into `.env.local`.
 
-To learn more about Next.js, take a look at the following resources:
+### 2. Auth URL configuration
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+In Supabase Dashboard (**Authentication > URL Configuration**):
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Set **Site URL** to your app URL (e.g. `http://localhost:3000` for local dev).
+- Add **Redirect URLs** for environments you use, for example:
+  - `http://localhost:3000/auth/confirm`
+  - `http://localhost:3000/**` (local dev convenience) or specific paths
+  - `https://your-production-domain.com/auth/confirm`
 
-## Deploy on Vercel
+The app sends email links to `/auth/confirm` with a safe `next` path (`/dashboard` or `/reset-password`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 3. Email auth configuration
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+In **Authentication > Providers > Email**:
+
+- Enable Email provider.
+- Configure whether email confirmations are required (recommended for production).
+- Configure password reset emails.
+
+### 4. Email templates (recommended for SSR PKCE token-hash flow)
+
+The callback route supports both code exchange and token-hash verification. For token-hash templates, use links like:
+
+**Confirm signup**
+```html
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Confirm email</a>
+```
+
+**Reset password**
+```html
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password">Reset password</a>
+```
+
+Also ensure the email template uses the configured Site URL / redirect URL values as expected by your Supabase project setup.
+
+### 5. Optional profile table (review before applying)
+
+A **review-only** migration is included at:
+
+- `supabase/migrations/20260411120000_create_profiles.sql`
+
+It creates a `public.profiles` table linked to `auth.users` with RLS policies (users can only access their own row) and an optional trigger to populate profile data from auth metadata.
+
+**Do not apply blindly.** Inspect the existing Supabase schema first and reuse/adjust existing tables if present.
+
+## Local development
+
+### Prerequisites
+
+- Node.js 20+ (recommended)
+- npm
+- A Supabase project with Auth enabled
+
+### Install and run
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`.
+
+### Useful scripts
+
+```bash
+npm run dev     # Start Next.js dev server
+npm run lint    # Run ESLint
+npm run build   # Production build
+npm run start   # Start production server
+```
+
+## Project structure (auth-relevant)
+
+```text
+app/
+  (auth)/
+    login/page.tsx
+    register/page.tsx
+    forgot-password/page.tsx
+    reset-password/page.tsx
+  auth/
+    confirm/route.ts
+    auth-code-error/page.tsx
+  dashboard/page.tsx
+actions/
+  auth.ts
+features/auth/
+  components/
+  styles.ts
+lib/supabase/
+  client.ts
+  server.ts
+  proxy.ts
+types/
+  auth.ts
+proxy.ts
+```
+
+## MVP Features (overall)
+
+### 1. Authentication
+- [x] Login and registration
+- [x] Logout
+- [x] Forgot and reset password
+- [x] Protected dashboard routes
+- [x] Session persistence / refresh (Supabase SSR)
+- [x] Form validation and error states
+- [ ] Store-specific data access (requires store/profile schema + RLS wiring)
+
+### 2. Store Dashboard
+- [ ] Today's sales and estimated gross profit
+- [ ] Transaction count
+- [ ] Low-stock products
+- [ ] Recent transactions
+- [ ] Quick access to Sales Tally
+
+### 3. Sales Tally (POS)
+- [ ] Product search and quick-select buttons
+- [ ] Quantity adjustment and cart management
+- [ ] Custom selling price and single-piece selling
+- [ ] Automatic total calculation
+- [ ] Cash received and change calculation
+- [ ] Confirm and record sale
+- [ ] Automatic inventory deduction
+
+### 4. Product Management
+- [ ] Add, edit, and deactivate products
+- [ ] Product categories and images
+- [ ] Purchase and selling prices
+- [ ] Available stock and unit of measurement
+- [ ] Low-stock threshold
+
+### 5. Inventory Management
+- [ ] View current stock
+- [ ] Restock and manually adjust stock
+- [ ] Low-stock and out-of-stock indicators
+- [ ] Inventory movement history
+
+### 6. Transaction History
+- [ ] View and search transactions
+- [ ] Filter by date
+- [ ] View transaction details and sold items
+- [ ] Void incorrect transactions with stock restoration
+
+### 7. Daily Sales Summary
+- [ ] Total revenue and estimated gross profit
+- [ ] Transaction count and items sold
+- [ ] Best-selling products
+- [ ] End-of-day closing and daily history
+
+### 8. Store Settings
+- [ ] Store name and logo
+- [ ] Owner information
+- [ ] Currency settings
+- [ ] Default low-stock threshold
+
+## Development Guidelines
+
+- Keep the architecture modular and avoid overengineering the MVP.
+- Validate sales and inventory changes on the backend.
+- Record sales and inventory deductions in a single database transaction.
+- Enforce store-specific access controls and Supabase Row Level Security.
+- Never expose Supabase service-role credentials to the frontend.
+- Keep environment variables out of version control.
+- Use a separate development branch and avoid pushing unfinished changes to `main` after public launch.
+
+## Project Status
+
+Authentication module implemented (Supabase Auth + Next.js SSR). Supabase dashboard email/redirect configuration and real end-to-end auth testing are still required in the target Supabase project.

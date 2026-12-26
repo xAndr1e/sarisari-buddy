@@ -1,58 +1,99 @@
-"use client";
+'use client'
 
-import { useAuthForm } from "../hooks/useAuthForm";
-import { submitRegister } from "../services/authService";
-import type { RegisterValues } from "../types";
-import { validateRegister } from "../utils/validation";
-import { Checkbox } from "./Checkbox";
-import { FormStatus } from "./FormStatus";
-import { PasswordInput } from "./PasswordInput";
-import { PasswordStrength } from "./PasswordStrength";
-import { SubmitButton } from "./SubmitButton";
-import { TextField } from "./TextField";
+import Link from 'next/link'
+import { useActionState, useState } from 'react'
+import { useFormStatus } from 'react-dom'
+import { registerAction } from '@/actions/auth'
+import { initialAuthActionState } from '@/types/auth'
+import { authStyles } from '../styles'
+import { Checkbox } from './Checkbox'
+import { FormStatus } from './FormStatus'
+import { PasswordInput } from './PasswordInput'
+import { PasswordStrength } from './PasswordStrength'
+import { SubmitButton } from './SubmitButton'
+import { TextField } from './TextField'
+
+function RegisterSubmit() {
+  const { pending } = useFormStatus()
+  return (
+    <SubmitButton loading={pending} loadingLabel="Creating account...">
+      Create Account
+    </SubmitButton>
+  )
+}
 
 export function RegisterForm() {
-  const { values, field, checkbox, isSubmitting, status, handleSubmit } =
-    useAuthForm<RegisterValues>({
-      idPrefix: "register",
-      initialValues: { email: "", password: "", acceptedTerms: false },
-      validate: validateRegister,
-      onSubmit: submitRegister, // TODO(auth): pass onSuccess to continue to store setup
-    });
+  const [state, formAction] = useActionState(registerAction, initialAuthActionState)
+  const [password, setPassword] = useState('')
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form action={formAction} className="space-y-5">
       <TextField
-        {...field("email")}
+        id="register-full-name"
+        name="fullName"
+        type="text"
+        autoComplete="name"
+        label="Full Name"
+        placeholder="Enter your full name"
+        required
+      />
+      <TextField
+        id="register-email"
+        name="email"
         type="email"
         inputMode="email"
         autoComplete="email"
         label="Email Address"
         placeholder="Enter your email address"
+        required
       />
       <PasswordInput
-        {...field("password")}
+        id="register-password"
+        name="password"
         autoComplete="new-password"
         label="Password"
         placeholder="Create a password"
         describedBy="register-password-strength"
+        required
+        minLength={8}
+        onChange={(e) => setPassword(e.target.value)}
       />
-      <PasswordStrength id="register-password-strength" password={values.password} />
+      <PasswordStrength id="register-password-strength" password={password} />
+      <PasswordInput
+        id="register-confirm-password"
+        name="confirmPassword"
+        autoComplete="new-password"
+        label="Confirm Password"
+        placeholder="Re-enter your password"
+        required
+        minLength={8}
+      />
 
-      {/* TODO: link "Terms and Conditions" once that page exists. */}
       <Checkbox
-        {...checkbox("acceptedTerms")}
+        id="register-accepted-terms"
+        name="acceptedTerms"
         label={
           <>
-            I agree to the <span className="font-medium text-green-700">Terms and Conditions</span>
+            I agree to the{' '}
+            <span className="font-medium text-green-700">Terms and Conditions</span>
           </>
         }
+        required
       />
 
-      <FormStatus message={status} />
-      <SubmitButton loading={isSubmitting} loadingLabel="Creating account...">
-        Create Account
-      </SubmitButton>
+      <FormStatus
+        message={state.message}
+        tone={state.status === 'success' ? 'success' : state.status === 'error' ? 'error' : 'info'}
+      />
+      {state.status === 'success' ? (
+        <p className="text-sm text-stone-600">
+          Already confirmed?{' '}
+          <Link href="/login" className={authStyles.link}>
+            Log in
+          </Link>
+        </p>
+      ) : null}
+      <RegisterSubmit />
     </form>
-  );
+  )
 }

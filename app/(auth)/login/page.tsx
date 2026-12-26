@@ -1,30 +1,40 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { AuthLayout } from "@/features/auth/components/AuthLayout";
-import { LoginForm } from "@/features/auth/components/LoginForm";
-import { GoogleAuthSection } from "@/features/auth/components/GoogleAuthSection";
-import { authStyles } from "@/features/auth/styles";
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { AuthLayout } from '@/features/auth/components/AuthLayout'
+import { LoginForm } from '@/features/auth/components/LoginForm'
+import { authStyles } from '@/features/auth/styles'
 
 export const metadata: Metadata = {
-  title: "Log in | SariSariBuddy",
-};
+  title: 'Log in | SariSariBuddy',
+}
 
-export default function LoginPage() {
+export const instant = false
+
+type LoginPageProps = {
+  searchParams: Promise<{ next?: string; message?: string }>
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { next, message } = await searchParams
+  const notice =
+    message === 'password-updated'
+      ? 'Your password has been updated. Please log in with your new password.'
+      : undefined
+
   return (
     <AuthLayout
       title="Welcome Back!"
       description="Log in to your SariSariBuddy account and keep your store running smoothly."
       footer={
         <>
-          Don&apos;t have an account yet?{" "}
+          Don&apos;t have an account yet?{' '}
           <Link href="/register" className={authStyles.link}>
             Create one
           </Link>
         </>
       }
     >
-      <GoogleAuthSection />
-      <LoginForm />
+      <LoginForm next={next} notice={notice} />
     </AuthLayout>
-  );
+  )
 }
