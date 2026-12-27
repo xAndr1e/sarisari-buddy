@@ -1,4 +1,5 @@
 import { type EmailOtpType } from '@supabase/supabase-js'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { type NextRequest } from 'next/server'
 
@@ -10,10 +11,15 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get('type') as EmailOtpType | null
   const code = searchParams.get('code')
 
-  // Keep "next" only when it points to this site (new URL works on Node 20+ too)
-  let next = '/'
+  // Keep "next" only when it points to this site (new URL works on Node 20+ too).
+  // Fall back to the short-lived OAuth cookie, then the dashboard.
+  const cookieStore = await cookies()
+  const nextParam = searchParams.get('next') ?? cookieStore.get('ssb_oauth_next')?.value
+  cookieStore.delete('ssb_oauth_next')
+
+  let next = '/dashboard'
   try {
-    const target = new URL(searchParams.get('next') ?? '/', origin)
+    const target = new URL(nextParam ?? '/dashboard', origin)
     if (
       ['http:', 'https:'].includes(target.protocol) &&
       target.host === host &&
@@ -22,7 +28,12 @@ export async function GET(request: NextRequest) {
       next = `${target.pathname}${target.search}${target.hash}`
     }
   } catch {
-    next = '/'
+    next = '/dashboard'
+  }
+
+  // OAuth providers can return errors (e.g. access_denied) instead of a code.
+  if (searchParams.has('error')) {
+    redirect('/auth/auth-code-error')
   }
 
   const supabase = await createClient()

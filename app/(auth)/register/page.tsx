@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
+import { GoogleAuthSection } from '@/features/auth/components/GoogleAuthSection'
 import { RegisterForm } from '@/features/auth/components/RegisterForm'
 import { authStyles } from '@/features/auth/styles'
 
@@ -12,7 +13,6 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Create Your Account"
-      description="Get started with SariSariBuddy and make managing your store easier."
       footer={
         <>
           Already have an account?{' '}
@@ -23,6 +23,7 @@ export default function RegisterPage() {
       }
     >
       <RegisterForm />
+      <GoogleAuthSection />
     </AuthLayout>
   )
 }

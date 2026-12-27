@@ -6,13 +6,12 @@ import { authStyles } from "../styles";
 
 type AuthLayoutProps = {
   title: string;
-  description: string;
   children: ReactNode;
   /** Link line shown under the card, e.g. "Don't have an account yet? Create one". */
   footer?: ReactNode;
 };
 
-export function AuthLayout({ title, description, children, footer }: AuthLayoutProps) {
+export function AuthLayout({ title, children, footer }: AuthLayoutProps) {
   return (
     <div className={`min-h-screen lg:grid lg:grid-cols-[5fr_6fr] ${authStyles.page}`}>
       {/* Illustration panel: desktop only. The image is decorative (empty alt);
@@ -71,8 +70,7 @@ export function AuthLayout({ title, description, children, footer }: AuthLayoutP
           <div className="w-full max-w-md">
             <div className={authStyles.card}>
               <div className="mb-6 sm:mb-8">
-                <h1 className="text-2xl font-bold text-green-950 sm:text-3xl">{title}</h1>
-                <p className="mt-2 text-stone-600">{description}</p>
+                <h1 className="text-2xl font-bold text-green-600 sm:text-3xl text-center">{title}</h1>
               </div>
               {children}
             </div>

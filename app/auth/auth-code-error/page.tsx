@@ -11,7 +11,7 @@ export default function AuthCodeErrorPage() {
   return (
     <AuthLayout
       title="This link didn’t work"
-      description="The confirmation or reset link is invalid, expired, or has already been used."
+      description="The sign-in, confirmation, or reset link is invalid, expired, or has already been used."
       footer={
         <>
           Need a new link?{' '}

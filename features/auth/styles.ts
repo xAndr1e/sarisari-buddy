@@ -7,7 +7,7 @@
  */
 export const authStyles = {
   page: "bg-[#FBF9F4] text-stone-800",
-  card: "rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8",
+  card: "p-6 sm:p-8",
 
   label: "mb-1.5 block text-sm font-medium text-stone-800",
   input:

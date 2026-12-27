@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
+import { GoogleAuthSection } from '@/features/auth/components/GoogleAuthSection'
 import { LoginForm } from '@/features/auth/components/LoginForm'
 import { authStyles } from '@/features/auth/styles'
 
@@ -24,7 +25,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <AuthLayout
       title="Welcome Back!"
-      description="Log in to your SariSariBuddy account and keep your store running smoothly."
       footer={
         <>
           Don&apos;t have an account yet?{' '}
@@ -35,6 +35,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       }
     >
       <LoginForm next={next} notice={notice} />
+      <GoogleAuthSection next={next} />
     </AuthLayout>
   )
 }

@@ -29,15 +29,6 @@ export function RegisterForm() {
   return (
     <form action={formAction} className="space-y-5">
       <TextField
-        id="register-full-name"
-        name="fullName"
-        type="text"
-        autoComplete="name"
-        label="Full Name"
-        placeholder="Enter your full name"
-        required
-      />
-      <TextField
         id="register-email"
         name="email"
         type="email"
@@ -59,27 +50,6 @@ export function RegisterForm() {
         onChange={(e) => setPassword(e.target.value)}
       />
       <PasswordStrength id="register-password-strength" password={password} />
-      <PasswordInput
-        id="register-confirm-password"
-        name="confirmPassword"
-        autoComplete="new-password"
-        label="Confirm Password"
-        placeholder="Re-enter your password"
-        required
-        minLength={8}
-      />
-
-      <Checkbox
-        id="register-accepted-terms"
-        name="acceptedTerms"
-        label={
-          <>
-            I agree to the{' '}
-            <span className="font-medium text-green-700">Terms and Conditions</span>
-          </>
-        }
-        required
-      />
 
       <FormStatus
         message={state.message}

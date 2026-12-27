@@ -30,7 +30,7 @@ SariSariBuddy uses **Supabase Auth** with the official **`@supabase/ssr`** packa
 ### Implemented features
 
 - [x] Registration (full name, email, password, confirm password)
-- [x] Login (email/password)
+- [x] Login (email/password and Google OAuth)
 - [x] Logout (server action + Supabase sign out)
 - [x] Forgot password (reset email request)
 - [x] Reset password (new password + confirmation)
@@ -53,11 +53,12 @@ SariSariBuddy uses **Supabase Auth** with the official **`@supabase/ssr`** packa
   - Protects `/dashboard` and redirects to `/login?next=...` when unauthenticated.
   - Redirects authenticated users away from auth pages (except `/reset-password` and `/auth/*` callback routes).
 - **Auth mutations (server actions):** `actions/auth.ts`
-  - `loginAction` � `signInWithPassword`, then redirects to dashboard (or safe `next` path)
-  - `registerAction` � `signUp` with email redirect to `/auth/confirm?next=/dashboard`
-  - `forgotPasswordAction` � `resetPasswordForEmail` with redirect to `/auth/confirm?next=/reset-password`
-  - `resetPasswordAction` � validates recovery session, `updateUser({ password })`, signs out, redirects to login
-  - `logoutAction` � signs out and redirects to login
+  - `googleSignInAction` -> `signInWithOAuth({ provider: "google" })` using PKCE, redirecting to `/auth/confirm`
+  - `loginAction` -> `signInWithPassword`, then redirects to dashboard (or safe `next` path)
+  - `registerAction` -> `signUp` with email redirect to `/auth/confirm?next=/dashboard`
+  - `forgotPasswordAction` -> `resetPasswordForEmail` with redirect to `/auth/confirm?next=/reset-password`
+  - `resetPasswordAction` -> validates recovery session, `updateUser({ password })`, signs out, redirects to login
+  - `logoutAction` -> signs out and redirects to login
 - **Auth callback route:** `app/auth/confirm/route.ts`
   - Supports PKCE `code` exchange and token-hash `verifyOtp` flows.
   - Validates the `next` redirect target to same-origin paths only.
@@ -134,6 +135,26 @@ The callback route supports both code exchange and token-hash verification. For 
 Also ensure the email template uses the configured Site URL / redirect URL values as expected by your Supabase project setup.
 
 ### 5. Optional profile table (review before applying)
+### 5. Google sign-in (optional but implemented)
+
+Google sign-in uses Supabase Auth OAuth with the PKCE flow (server action `googleSignInAction` in `actions/auth.ts` -> `/auth/confirm` code exchange -> session cookies -> dashboard). The `redirectTo` URL has no query string so it matches the Supabase redirect allowlist exactly; the safe post-login path is restored from a short-lived httpOnly cookie. The same flow handles both first-time Google registration and returning-user sign-in.
+
+Setup (see https://supabase.com/docs/guides/auth/social-sign-in/auth-google):
+
+1. In [Google Cloud Console](https://console.cloud.google.com/auth/clients), create/select a project and configure the **OAuth consent screen**.
+2. Create an **OAuth client ID** of type **Web application**.
+   - Under **Authorized redirect URIs**, add your Supabase callback URL: `https://<your-project-ref>.supabase.co/auth/v1/callback`.
+   - For local Supabase CLI use `http://127.0.0.1:54321/auth/v1/callback`.
+3. In Supabase Dashboard (**Authentication > Providers > Google**), enable Google and paste the **Client ID** and **Client Secret** from Google.
+4. In Supabase Dashboard (**Authentication > URL Configuration > Redirect URLs**), allow your app callback URLs:
+   - `http://localhost:3000/auth/confirm`
+   - `https://your-production-domain.com/auth/confirm`
+   - Preview deployment wildcards if needed (e.g. `https://*-your-team.vercel.app/auth/confirm`).
+5. If Google shows an "unverified app" warning during testing, add your Google test users in the OAuth consent screen (or submit the app for verification before public launch).
+
+Note: Google sign-in requires your Supabase project's Google provider to be enabled. Until then, the button shows a friendly error and email/password auth continues to work.
+
+### 6. Optional profile table (review before applying)
 
 A **review-only** migration is included at:
 

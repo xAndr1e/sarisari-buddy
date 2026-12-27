@@ -1,6 +1,6 @@
 'use server'
 
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import type { AuthActionState } from '@/types/auth'
@@ -44,7 +44,50 @@ function mapAuthError(message: string): string {
   if (lower.includes('rate limit') || lower.includes('too many requests')) {
     return 'Too many attempts. Please wait a moment and try again.'
   }
+  if (lower.includes('provider is not enabled') || lower.includes('unsupported provider')) {
+    return 'Google sign-in is not enabled for this app yet. Please use email and password instead.'
+  }
   return message || 'Something went wrong. Please try again.'
+}
+
+const OAUTH_NEXT_COOKIE = 'ssb_oauth_next'
+
+export async function googleSignInAction(
+  _prevState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  const next = getString(formData, 'next')
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
+  const origin = await getSiteOrigin()
+
+  // Keep redirectTo free of query params so it matches the Supabase redirect allowlist.
+  // The safe destination is restored from this short-lived cookie in /auth/confirm.
+  const cookieStore = await cookies()
+  cookieStore.set(OAUTH_NEXT_COOKIE, safeNext, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: origin.startsWith('https://'),
+    path: '/',
+    maxAge: 600,
+  })
+
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${origin}/auth/confirm`,
+    },
+  })
+
+  if (error || !data.url) {
+    return {
+      status: 'error',
+      message: mapAuthError(error?.message ?? 'Unable to start Google sign-in.'),
+    }
+  }
+
+  // ``redirect`` is called outside try/catch so Next.js can handle the redirect.
+  redirect(data.url)
 }
 
 export async function loginAction(
