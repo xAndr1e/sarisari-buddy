@@ -18,7 +18,7 @@ export function AuthLayout({ title, children, footer }: AuthLayoutProps) {
           the headline text sits on top of the empty sky area of the artwork. */}
       <aside className="relative hidden overflow-hidden bg-[#0C6438] lg:sticky lg:top-0 lg:block lg:h-screen">
         <Image
-          src="/images/artwork.png"
+          src="/images/artwork.jpeg"
           alt=""
           fill
           sizes="(min-width: 1024px) 45vw, 0px"
