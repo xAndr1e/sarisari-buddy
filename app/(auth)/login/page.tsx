@@ -6,7 +6,7 @@ import { LoginForm } from '@/features/auth/components/LoginForm'
 import { authStyles } from '@/features/auth/styles'
 
 export const metadata: Metadata = {
-  title: 'Log in | SariSariBuddy',
+  title: 'SariSariBuddy | Log in',
 }
 
 export const instant = false

@@ -6,7 +6,7 @@ import { RegisterForm } from '@/features/auth/components/RegisterForm'
 import { authStyles } from '@/features/auth/styles'
 
 export const metadata: Metadata = {
-  title: 'Create your account | SariSariBuddy',
+  title: 'SariSariBuddy | Register',
 }
 
 export default function RegisterPage() {
