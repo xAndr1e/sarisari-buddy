@@ -6,7 +6,7 @@ import { authStyles } from '@/features/auth/styles'
 import { createClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
-  title: 'Reset password | SariSariBuddy',
+  title: 'SariSariBuddy | Reset Password',
 }
 
 export const instant = false
@@ -19,7 +19,6 @@ export default async function ResetPasswordPage() {
   return (
     <AuthLayout
       title="Set a new password"
-      description="Choose a new password for your SariSariBuddy account."
       footer={
         <>
           Back to{' '}

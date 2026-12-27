@@ -4,14 +4,13 @@ import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { authStyles } from '@/features/auth/styles'
 
 export const metadata: Metadata = {
-  title: 'Authentication link error | SariSariBuddy',
+  title: 'SariSariBuddy | Authentication Link Error',
 }
 
 export default function AuthCodeErrorPage() {
   return (
     <AuthLayout
       title="This link didn’t work"
-      description="The sign-in, confirmation, or reset link is invalid, expired, or has already been used."
       footer={
         <>
           Need a new link?{' '}
