@@ -120,15 +120,9 @@ export async function registerAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const fullName = getString(formData, 'fullName')
   const email = getString(formData, 'email').toLowerCase()
   const password = getString(formData, 'password')
-  const confirmPassword = getString(formData, 'confirmPassword')
-  const acceptedTerms = formData.get('acceptedTerms') === 'on'
 
-  if (!fullName) {
-    return { status: 'error', message: 'Enter your full name.' }
-  }
   if (!email || !EMAIL_PATTERN.test(email)) {
     return { status: 'error', message: 'Enter a valid email address.' }
   }
@@ -137,12 +131,6 @@ export async function registerAction(
   }
   if (password.length < MIN_PASSWORD_LENGTH) {
     return { status: 'error', message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.` }
-  }
-  if (password !== confirmPassword) {
-    return { status: 'error', message: 'Passwords do not match.' }
-  }
-  if (!acceptedTerms) {
-    return { status: 'error', message: 'You need to agree to the Terms and Conditions to continue.' }
   }
 
   const supabase = await createClient()
@@ -153,7 +141,6 @@ export async function registerAction(
     options: {
       emailRedirectTo: `${origin}/auth/confirm?next=/dashboard`,
       data: {
-        full_name: fullName,
       },
     },
   })

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next"
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import "./globals.css";
 
@@ -36,6 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${figtree.variable} ${bricolage.variable}`}>
       <body className="font-sans antialiased">{children}</body>
+      <Analytics />
     </html>
   );
 }

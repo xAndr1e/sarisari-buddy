@@ -52,9 +52,5 @@ export function validateRegister(values: RegisterValues): FieldErrors<RegisterVa
     errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
   }
 
-  if (!values.acceptedTerms) {
-    errors.acceptedTerms = "You need to agree to the Terms and Conditions to continue.";
-  }
-
   return errors;
 }
