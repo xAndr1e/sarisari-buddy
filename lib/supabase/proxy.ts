@@ -46,8 +46,11 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith('/reset-password') ||
     pathname.startsWith('/auth')
 
-  // Protect dashboard (and any future app routes) from unauthenticated users.
-  if (!user && pathname.startsWith('/dashboard')) {
+  const protectedPrefixes = ['/dashboard', '/sales', '/products', '/inventory', '/transactions', '/reports', '/settings', '/onboarding']
+  const isProtectedRoute = protectedPrefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+
+  // Protect app routes from unauthenticated users.
+  if (!user && isProtectedRoute) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
     url.searchParams.set('next', pathname)
