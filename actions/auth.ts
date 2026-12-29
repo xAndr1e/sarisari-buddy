@@ -57,7 +57,7 @@ export async function googleSignInAction(
   formData: FormData
 ): Promise<AuthActionState> {
   const next = getString(formData, 'next')
-  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/onboarding'
   const origin = await getSiteOrigin()
 
   // Keep redirectTo free of query params so it matches the Supabase redirect allowlist.
@@ -112,7 +112,7 @@ export async function loginAction(
     return { status: 'error', message: mapAuthError(error.message) }
   }
 
-  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard'
+  const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/onboarding'
   redirect(safeNext)
 }
 
@@ -139,7 +139,7 @@ export async function registerAction(
     email,
     password,
     options: {
-      emailRedirectTo: `${origin}/auth/confirm?next=/dashboard`,
+      emailRedirectTo: `${origin}/auth/confirm?next=/onboarding`,
       data: {
       },
     },

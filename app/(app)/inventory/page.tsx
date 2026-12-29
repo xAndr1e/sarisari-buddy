@@ -1,16 +1,17 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { InventoryManager } from '@/features/inventory/InventoryManager';
 import { toNumber } from '@/lib/utils/format';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Inventory | SariSariBuddy' };
 
 type ProductRow = { id: string; name: string; stock_quantity: number | string; unit: string; low_stock_threshold: number | string; is_active: boolean; purchase_price: number | string };
 type LogRow = { id: string; product_id: string; movement_type: string; quantity_change: number | string; previous_quantity: number | string; resulting_quantity: number | string; notes: string | null; created_at: string; product: { name: string; unit: string } | { name: string; unit: string }[] | null };
 
-export default async function InventoryPage({
+async function InventoryPageContent({
   searchParams,
 }: {
   searchParams: Promise<{ product?: string; type?: string; from?: string; to?: string }>;
@@ -69,5 +70,13 @@ export default async function InventoryPage({
         filters={{ product, type, from, to }}
       />
     </div>
+  );
+}
+
+export default function InventoryPage(props: Parameters<typeof InventoryPageContent>[0]) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <InventoryPageContent {...props} />
+    </Suspense>
   );
 }

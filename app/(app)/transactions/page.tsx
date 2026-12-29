@@ -1,15 +1,16 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStore } from '@/lib/server/auth';
 import { formatManilaDateTime, formatPeso, toNumber } from '@/lib/utils/format';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Transactions | SariSariBuddy' };
 
 type SaleRow = { id: string; transaction_number: string; total_amount: number | string; cash_received: number | string; change_amount: number | string; status: string; created_at: string };
 
-export default async function TransactionsPage({
+async function TransactionsPageContent({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; status?: string; from?: string; to?: string }>;
@@ -63,16 +64,16 @@ export default async function TransactionsPage({
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-background text-muted">
+          <table className="data-table min-w-full text-sm">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Transaction</th>
-                <th className="px-4 py-3 font-medium">Date</th>
-                <th className="px-4 py-3 font-medium">Total</th>
-                <th className="px-4 py-3 font-medium">Cash</th>
-                <th className="px-4 py-3 font-medium">Change</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Action</th>
+                <th>Transaction</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Cash</th>
+                <th>Change</th>
+                <th>Status</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -96,5 +97,13 @@ export default async function TransactionsPage({
         </div>
       </div>
     </div>
+  );
+}
+
+export default function TransactionsPage(props: Parameters<typeof TransactionsPageContent>[0]) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <TransactionsPageContent {...props} />
+    </Suspense>
   );
 }

@@ -38,7 +38,7 @@ SariSariBuddy uses **Supabase Auth** with the official **`@supabase/ssr`** packa
 - [x] Protected dashboard route (`/dashboard`)
 - [x] Session refresh in Next.js `proxy.ts` (Next.js 16 proxy convention)
 - [x] Redirect unauthenticated users to login
-- [x] Redirect authenticated users away from login/register/forgot-password pages
+- [x] Allow signed-in users to reach login/register to recover stale sessions
 - [x] Friendly validation and auth error messages
 - [x] Loading/pending states on form submission
 - [x] Password visibility toggles
@@ -50,24 +50,24 @@ SariSariBuddy uses **Supabase Auth** with the official **`@supabase/ssr`** packa
 - **Server client:** `lib/supabase/server.ts` (`createServerClient` + Next.js cookies)
 - **Session refresh / route protection:** `lib/supabase/proxy.ts` + root `proxy.ts`
   - Calls `supabase.auth.getClaims()` to validate/refresh the session cookie.
-  - Protects `/dashboard` and redirects to `/login?next=...` when unauthenticated.
-  - Redirects authenticated users away from auth pages (except `/reset-password` and `/auth/*` callback routes).
+  - Protects `/dashboard`, `/onboarding`, and the store-scoped app routes, redirecting to `/login?next=...` when unauthenticated.
+  - Allows authenticated users to open `/login` and `/register` so stale sessions can be recovered.
 - **Auth mutations (server actions):** `actions/auth.ts`
   - `googleSignInAction` -> `signInWithOAuth({ provider: "google" })` using PKCE, redirecting to `/auth/confirm`
-  - `loginAction` -> `signInWithPassword`, then redirects to dashboard (or safe `next` path)
-  - `registerAction` -> `signUp` with email redirect to `/auth/confirm?next=/dashboard`
+  - `loginAction` -> `signInWithPassword`, then redirects to `/onboarding` (or safe `next` path); `/onboarding` sends users with a store to `/dashboard`
+  - `registerAction` -> `signUp` with email redirect to `/auth/confirm?next=/onboarding`
   - `forgotPasswordAction` -> `resetPasswordForEmail` with redirect to `/auth/confirm?next=/reset-password`
   - `resetPasswordAction` -> validates recovery session, `updateUser({ password })`, signs out, redirects to login
   - `logoutAction` -> signs out and redirects to login
 - **Auth callback route:** `app/auth/confirm/route.ts`
   - Supports PKCE `code` exchange and token-hash `verifyOtp` flows.
-  - Validates the `next` redirect target to same-origin paths only.
+  - Validates the `next` redirect target to same-origin paths only; defaults to `/onboarding`.
 - **UI:** `features/auth/components/*` + `app/(auth)/*` pages.
 
 ### Authentication flow
 
-1. **Register:** user submits full name/email/password -> server action calls Supabase `signUp` -> Supabase sends confirmation email (when confirmations are enabled) -> user clicks link -> `/auth/confirm` verifies/exchanges token -> user lands on dashboard.
-2. **Login:** user submits email/password -> server action calls `signInWithPassword` -> session cookies are set -> redirect to `/dashboard`.
+1. **Register:** user submits full name/email/password -> server action calls Supabase `signUp` -> Supabase sends confirmation email (when confirmations are enabled) -> user clicks link -> `/auth/confirm` verifies/exchanges token -> user lands on `/onboarding` (or `/dashboard` if they already have a store).
+2. **Login:** user submits email/password -> server action calls `signInWithPassword` -> session cookies are set -> redirect to `/onboarding` (or safe `next` path).
 3. **Forgot password:** user submits email -> server action calls `resetPasswordForEmail` -> Supabase sends recovery link -> `/auth/confirm` establishes recovery session -> redirect to `/reset-password`.
 4. **Reset password:** user submits new password -> server action verifies claims/session -> updates password -> signs out -> redirects to `/login?message=password-updated`.
 5. **Logout:** logout form submits server action -> Supabase sign out -> redirect to `/login`.
@@ -108,7 +108,7 @@ In Supabase Dashboard (**Authentication > URL Configuration**):
   - `http://localhost:3000/**` (local dev convenience) or specific paths
   - `https://your-production-domain.com/auth/confirm`
 
-The app sends email links to `/auth/confirm` with a safe `next` path (`/dashboard` or `/reset-password`).
+The app sends email links to `/auth/confirm` with a safe `next` path (`/onboarding` or `/reset-password`). Make sure the redirect allowlist includes the exact `/auth/confirm` URL (with its query string) so Supabase does not fall back to the bare Site URL (`http://localhost:3000`).
 
 ### 3. Email auth configuration
 
@@ -118,21 +118,21 @@ In **Authentication > Providers > Email**:
 - Configure whether email confirmations are required (recommended for production).
 - Configure password reset emails.
 
-### 4. Email templates (recommended for SSR PKCE token-hash flow)
+### 4. Email templates (recommended for SSR PKCE flow)
 
-The callback route supports both code exchange and token-hash verification. For token-hash templates, use links like:
+The callback route supports both code exchange (`code`) and token-hash (`token_hash`) verification. The simplest option is Supabase's default `{{ .ConfirmationURL }}` link, which includes the `redirect_to` value passed by `signUp`/`resetPasswordForEmail` (`/auth/confirm?next=/onboarding` or `/auth/confirm?next=/reset-password`).
+
+If you customize the templates for token-hash verification, point the link at `/auth/confirm` (not bare `{{ .SiteURL }}`, which lands on the landing page):
 
 **Confirm signup**
 ```html
-<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Confirm email</a>
+<a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/onboarding">Confirm email</a>
 ```
 
 **Reset password**
 ```html
 <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/reset-password">Reset password</a>
 ```
-
-Also ensure the email template uses the configured Site URL / redirect URL values as expected by your Supabase project setup.
 
 ### 5. Optional profile table (review before applying)
 ### 5. Google sign-in (optional but implemented)

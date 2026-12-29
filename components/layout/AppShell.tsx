@@ -1,19 +1,19 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Logo } from '@/components/layout/Logo';
-import { NavLinks } from '@/components/layout/NavLinks';
+import { NavLinks, NavLinksFallback } from '@/components/layout/NavLinks';
 import { LogoutButton } from '@/features/auth/components/LogoutButton';
+
+const APP_VERSION = 'v.1.0.0';
 
 export function AppShell({
   children,
-  storeName,
-  userName,
+  identity,
 }: {
   children: React.ReactNode;
-  storeName: string;
-  userName: string;
+  identity: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -23,11 +23,13 @@ export function AppShell({
         <aside className="hidden border-r border-line bg-surface lg:flex lg:flex-col lg:px-4 lg:py-5">
           <div className="px-2 pb-6">
             <Logo />
-            <p className="mt-3 truncate text-sm font-medium text-ink">{storeName}</p>
-            <p className="truncate text-xs text-muted">{userName}</p>
+            <p className="mt-1 text-[11px] font-medium tracking-wide text-muted">{APP_VERSION}</p>
+            {identity}
           </div>
           <div className="flex-1">
-            <NavLinks />
+            <Suspense fallback={<NavLinksFallback />}>
+              <NavLinks />
+            </Suspense>
           </div>
           <div className="border-t border-line pt-4">
             <LogoutButton />
@@ -46,15 +48,18 @@ export function AppShell({
                 aria-expanded={open}
                 aria-controls="mobile-nav"
               >
-                {open ? <Menu className="hidden" /> : null}
                 {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
             </div>
             {open ? (
               <div id="mobile-nav" className="border-t border-line bg-surface px-4 py-4">
-                <p className="mb-1 truncate text-sm font-medium text-ink">{storeName}</p>
-                <p className="mb-4 truncate text-xs text-muted">{userName}</p>
-                <NavLinks onNavigate={() => setOpen(false)} />
+                <div className="mb-4">
+                  <p className="mb-2 text-[11px] font-medium tracking-wide text-muted">{APP_VERSION}</p>
+                  {identity}
+                </div>
+                <Suspense fallback={<NavLinksFallback />}>
+                  <NavLinks onNavigate={() => setOpen(false)} />
+                </Suspense>
                 <div className="mt-4 border-t border-line pt-4">
                   <LogoutButton />
                 </div>

@@ -1,15 +1,16 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { SalesPos } from '@/features/sales/SalesPos';
 import { toNumber } from '@/lib/utils/format';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Sales Tally | SariSariBuddy' };
 
 type ProductRow = { id: string; name: string; category_id: string | null; selling_price: number | string; stock_quantity: number | string; unit: string; is_active: boolean; image_url: string | null };
 
-export default async function SalesPage() {
+async function SalesPageContent() {
   const { supabase, store } = await requireStore();
   const [{ data: products }, { data: categories }] = await Promise.all([
     supabase
@@ -36,5 +37,13 @@ export default async function SalesPage() {
       </div>
       <SalesPos products={normalized} categories={(categories ?? []) as { id: string; name: string }[]} />
     </div>
+  );
+}
+
+export default function SalesPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <SalesPageContent />
+    </Suspense>
   );
 }

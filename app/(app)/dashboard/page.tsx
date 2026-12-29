@@ -1,15 +1,16 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStore } from '@/lib/server/auth';
 import { formatPeso, manilaDateString, toNumber } from '@/lib/utils/format';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Dashboard | SariSariBuddy' };
 
 type BestSellerRow = { product_name: string; quantity: number | string };
 
-export default async function DashboardPage() {
+async function DashboardPageContent() {
   const { supabase, store } = await requireStore();
   const today = manilaDateString();
 
@@ -158,5 +159,13 @@ export default async function DashboardPage() {
         )}
       </section>
     </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <DashboardPageContent />
+    </Suspense>
   );
 }

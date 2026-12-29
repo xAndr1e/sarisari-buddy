@@ -1,28 +1,48 @@
-﻿import { redirect } from 'next/navigation';
+﻿import { cache } from 'react';
+import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import type { Profile, Store } from '@/types/domain';
-import type { User } from '@supabase/supabase-js';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type AppSupabase = SupabaseClient;
 
-export async function getAuthedUser(): Promise<{ supabase: AppSupabase; user: User }> {
-  // Supabase session validation uses Date.now() internally; opt into request-time
+// Minimal user shape derived from verified JWT claims (id, email, metadata).
+export type AuthUser = {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+};
+
+export async function getAuthedUser(): Promise<{ supabase: AppSupabase; user: AuthUser }> {
+  // Supabase JWT expiry validation uses Date.now() internally; opt into request-time
   // rendering so Cache Components never tries to prerender a dynamic session.
   await connection();
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) redirect('/login');
-  return { supabase, user: data.user };
+  // getClaims() verifies the JWT locally with cached signing keys, avoiding a
+  // network call to the Auth server on every navigation. RLS still enforces
+  // store-level authorization using the same JWT.
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) redirect('/login');
+
+  const user: AuthUser = {
+    id: claims.sub,
+    email: typeof claims.email === 'string' ? claims.email : undefined,
+    user_metadata:
+      claims.user_metadata && typeof claims.user_metadata === 'object'
+        ? (claims.user_metadata as Record<string, unknown>)
+        : undefined,
+  };
+  return { supabase, user };
 }
 
-export async function getCurrentProfile(): Promise<{ supabase: AppSupabase; user: User; profile: Profile }> {
+export async function getCurrentProfile(): Promise<{ supabase: AppSupabase; user: AuthUser; profile: Profile }> {
   const { supabase, user } = await getAuthedUser();
 
   const baseProfile = {
     id: user.id,
-    full_name: (user.user_metadata?.full_name as string | undefined) ?? null,
+    full_name: (typeof user.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : null),
     avatar_url: null as string | null,
     email: user.email ?? null,
   };
@@ -58,7 +78,8 @@ export async function getCurrentProfile(): Promise<{ supabase: AppSupabase; user
   return { supabase, user, profile };
 }
 
-export async function getCurrentStore(): Promise<{ supabase: AppSupabase; user: User; profile: Profile; store: Store | null; membershipRole: string | null; }> {
+// Dedupe auth/profile/store lookups across layout, page, and identity slots in one request.
+export const getCurrentStore = cache(async (): Promise<{ supabase: AppSupabase; user: AuthUser; profile: Profile; store: Store | null; membershipRole: string | null; }> => {
   const { supabase, user, profile } = await getCurrentProfile();
   const { data: membership, error: membershipError } = await supabase
     .from('store_members')
@@ -93,7 +114,7 @@ export async function getCurrentStore(): Promise<{ supabase: AppSupabase; user: 
     store: (store as Store | null) ?? null,
     membershipRole: (membership.role as string | null) ?? null,
   };
-}
+});
 
 export async function requireStore() {
   const ctx = await getCurrentStore();

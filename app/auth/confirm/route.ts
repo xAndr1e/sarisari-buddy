@@ -12,14 +12,15 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code')
 
   // Keep "next" only when it points to this site (new URL works on Node 20+ too).
-  // Fall back to the short-lived OAuth cookie, then the dashboard.
+  // Fall back to the short-lived OAuth cookie, then onboarding (which redirects
+  // to /dashboard automatically when the user already has a store).
   const cookieStore = await cookies()
   const nextParam = searchParams.get('next') ?? cookieStore.get('ssb_oauth_next')?.value
   cookieStore.delete('ssb_oauth_next')
 
-  let next = '/dashboard'
+  let next = '/onboarding'
   try {
-    const target = new URL(nextParam ?? '/dashboard', origin)
+    const target = new URL(nextParam ?? '/onboarding', origin)
     if (
       ['http:', 'https:'].includes(target.protocol) &&
       target.host === host &&
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
       next = `${target.pathname}${target.search}${target.hash}`
     }
   } catch {
-    next = '/dashboard'
+    next = '/onboarding'
   }
 
   // OAuth providers can return errors (e.g. access_denied) instead of a code.

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useActionState, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -127,15 +127,15 @@ export function ProductsManager({
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-background text-muted">
+          <table className="data-table min-w-full text-sm">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Product</th>
-                <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium">Price</th>
-                <th className="px-4 py-3 font-medium">Stock</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Actions</th>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

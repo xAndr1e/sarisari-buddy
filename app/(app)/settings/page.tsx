@@ -1,12 +1,13 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { StoreSettingsForm, ProfileSettingsForm } from '@/features/settings/SettingsForms';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Store Settings | SariSariBuddy' };
 
-export default async function SettingsPage() {
+async function SettingsPageContent() {
   const { store, profile } = await requireStore();
 
   return (
@@ -35,5 +36,13 @@ export default async function SettingsPage() {
         </section>
       </div>
     </div>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <SettingsPageContent />
+    </Suspense>
   );
 }

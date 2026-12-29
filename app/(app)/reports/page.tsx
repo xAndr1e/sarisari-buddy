@@ -1,9 +1,10 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { formatManilaDate, formatPeso, manilaDateString, toNumber } from '@/lib/utils/format';
 import { CloseDayForm } from '@/features/reports/CloseDayForm';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Daily Reports | SariSariBuddy' };
 
@@ -11,7 +12,7 @@ type SaleRow = { id: string; total_amount: number | string; status: string; crea
 type SaleItemRow = { product_name: string; quantity: number | string; unit_price: number | string; unit_cost: number | string; subtotal: number | string };
 type ClosingRow = { id: string; business_date: string; total_revenue: number | string; estimated_gross_profit: number | string; total_transactions: number; total_items_sold: number | string; closed_at: string };
 
-export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
+async function ReportsPageContent({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   const { supabase, store } = await requireStore();
   const sp = await searchParams;
   const date = sp.date || manilaDateString();
@@ -99,12 +100,12 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg font-semibold text-ink">Sales breakdown by product ({formatManilaDate(date)})</h2>
           <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-background text-muted"><tr>
-                <th className="px-3 py-3 font-medium">Product</th>
-                <th className="px-3 py-3 font-medium">Qty sold</th>
-                <th className="px-3 py-3 font-medium">Revenue</th>
-                <th className="px-3 py-3 font-medium">Est. profit</th>
+            <table className="data-table min-w-full text-sm">
+              <thead><tr>
+                <th>Product</th>
+                <th>Qty sold</th>
+                <th>Revenue</th>
+                <th>Est. profit</th>
               </tr></thead>
               <tbody className="divide-y divide-line">
                 {breakdown.length === 0 ? <tr><td colSpan={4} className="px-3 py-8 text-center text-muted">No completed sales for this date.</td></tr> : breakdown.map((r) => (
@@ -137,14 +138,14 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="font-display text-lg font-semibold text-ink">Previous daily closings</h2>
         <div className="mt-4 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-background text-muted"><tr>
-              <th className="px-3 py-3 font-medium">Date</th>
-              <th className="px-3 py-3 font-medium">Revenue</th>
-              <th className="px-3 py-3 font-medium">Est. profit</th>
-              <th className="px-3 py-3 font-medium">Transactions</th>
-              <th className="px-3 py-3 font-medium">Items sold</th>
-              <th className="px-3 py-3 font-medium">Closed at</th>
+          <table className="data-table min-w-full text-sm">
+            <thead><tr>
+              <th>Date</th>
+              <th>Revenue</th>
+              <th>Est. profit</th>
+              <th>Transactions</th>
+              <th>Items sold</th>
+              <th>Closed at</th>
             </tr></thead>
             <tbody className="divide-y divide-line">
               {closingRows.length === 0 ? <tr><td colSpan={6} className="px-3 py-8 text-center text-muted">No closing records yet.</td></tr> : closingRows.map((c) => (
@@ -162,5 +163,13 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         </div>
       </section>
     </div>
+  );
+}
+
+export default function ReportsPage(props: Parameters<typeof ReportsPageContent>[0]) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ReportsPageContent {...props} />
+    </Suspense>
   );
 }

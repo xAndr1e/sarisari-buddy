@@ -1,9 +1,10 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { ProductsManager } from '@/features/products/ProductsManager';
 import { toNumber } from '@/lib/utils/format';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Products | SariSariBuddy' };
 
@@ -23,7 +24,7 @@ type ProductRow = {
   category: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 
-export default async function ProductsPage({
+async function ProductsPageContent({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; category?: string; status?: string }>;
@@ -82,5 +83,13 @@ export default async function ProductsPage({
         initialStatus={status}
       />
     </div>
+  );
+}
+
+export default function ProductsPage(props: Parameters<typeof ProductsPageContent>[0]) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <ProductsPageContent {...props} />
+    </Suspense>
   );
 }

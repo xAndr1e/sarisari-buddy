@@ -10,7 +10,7 @@ import {
   Settings,
 } from 'lucide-react';
 
-const links = [
+export const navLinks = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/sales', label: 'Sales Tally', icon: ShoppingCart },
   { href: '/products', label: 'Products', icon: Package },
@@ -24,7 +24,7 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
     <nav className="space-y-1" aria-label="Main navigation">
-      {links.map(({ href, label, icon: Icon }) => {
+      {navLinks.map(({ href, label, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(`${href}/`);
         return (
           <Link
@@ -42,6 +42,23 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           </Link>
         );
       })}
+    </nav>
+  );
+}
+
+// Static fallback for the prerendered shell so the sidebar renders immediately.
+export function NavLinksFallback() {
+  return (
+    <nav className="space-y-1" aria-label="Main navigation">
+      {navLinks.map(({ href, label, icon: Icon }) => (
+        <span
+          key={href}
+          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted"
+        >
+          <Icon className="h-4 w-4" aria-hidden="true" />
+          <span>{label}</span>
+        </span>
+      ))}
     </nav>
   );
 }

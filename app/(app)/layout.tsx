@@ -1,15 +1,24 @@
-﻿export const instant = false;
-
-import { requireStore } from '@/lib/server/auth';
+﻿import { Suspense } from 'react';
 import { AppShell } from '@/components/layout/AppShell';
+import { StoreIdentity } from '@/components/layout/StoreIdentity';
 
-export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { store, profile } = await requireStore();
-  const name = profile.full_name || profile.email || 'Store owner';
+export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <AppShell storeName={store.name} userName={name}>
+    <AppShell
+      identity={
+        <Suspense
+          fallback={
+            <div className="mt-3 space-y-2" aria-hidden="true">
+              <div className="h-4 w-36 animate-pulse rounded bg-brand-50" />
+              <div className="h-3 w-24 animate-pulse rounded bg-brand-50" />
+            </div>
+          }
+        >
+          <StoreIdentity />
+        </Suspense>
+      }
+    >
       {children}
     </AppShell>
   );
 }
-

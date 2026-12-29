@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useActionState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -94,16 +94,16 @@ export function InventoryManager({ products, logs, filters }: { products: Produc
         </div>
 
         <div className="mt-4 overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="bg-background text-muted">
+          <table className="data-table min-w-full text-sm">
+            <thead>
               <tr>
-                <th className="px-3 py-3 font-medium">Date</th>
-                <th className="px-3 py-3 font-medium">Product</th>
-                <th className="px-3 py-3 font-medium">Type</th>
-                <th className="px-3 py-3 font-medium">Change</th>
-                <th className="px-3 py-3 font-medium">Before</th>
-                <th className="px-3 py-3 font-medium">After</th>
-                <th className="px-3 py-3 font-medium">Notes</th>
+                <th>Date</th>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Change</th>
+                <th>Before</th>
+                <th>After</th>
+                <th>Notes</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

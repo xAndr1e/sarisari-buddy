@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import { PageSkeleton } from '@/components/layout/PageSkeleton';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -5,13 +7,12 @@ import { requireStore } from '@/lib/server/auth';
 import { formatManilaDateTime, formatPeso, toNumber } from '@/lib/utils/format';
 import { VoidSaleForm } from '@/features/transactions/VoidSaleForm';
 
-export const instant = false;
 
 export const metadata: Metadata = { title: 'Transaction details | SariSariBuddy' };
 
 type SaleItemRow = { id: string; product_name: string; quantity: number | string; unit_price: number | string; subtotal: number | string };
 
-export default async function TransactionDetailPage({ params }: { params: Promise<{ id: string }> }) {
+async function TransactionDetailPageContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const { supabase, store } = await requireStore();
 
@@ -49,13 +50,13 @@ export default async function TransactionDetailPage({ params }: { params: Promis
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg font-semibold text-ink">Items sold</h2>
           <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="bg-background text-muted">
+            <table className="data-table min-w-full text-sm">
+              <thead>
                 <tr>
-                  <th className="px-3 py-3 font-medium">Product</th>
-                  <th className="px-3 py-3 font-medium">Qty</th>
-                  <th className="px-3 py-3 font-medium">Price</th>
-                  <th className="px-3 py-3 font-medium">Subtotal</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Price</th>
+                  <th>Subtotal</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line">
@@ -94,5 +95,13 @@ export default async function TransactionDetailPage({ params }: { params: Promis
         </section>
       </div>
     </div>
+  );
+}
+
+export default function TransactionDetailPage(props: Parameters<typeof TransactionDetailPageContent>[0]) {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <TransactionDetailPageContent {...props} />
+    </Suspense>
   );
 }
