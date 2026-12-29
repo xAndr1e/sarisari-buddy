@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import Link from 'next/link'
 import { useActionState, useState } from 'react'
@@ -6,7 +6,6 @@ import { useFormStatus } from 'react-dom'
 import { registerAction } from '@/actions/auth'
 import { initialAuthActionState } from '@/types/auth'
 import { authStyles } from '../styles'
-import { Checkbox } from './Checkbox'
 import { FormStatus } from './FormStatus'
 import { PasswordInput } from './PasswordInput'
 import { PasswordStrength } from './PasswordStrength'
@@ -67,3 +66,4 @@ export function RegisterForm() {
     </form>
   )
 }
+
