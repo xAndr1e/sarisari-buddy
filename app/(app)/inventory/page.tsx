@@ -1,10 +1,14 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { InventoryManager } from '@/features/inventory/InventoryManager';
 import { toNumber } from '@/lib/utils/format';
 
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Inventory | SariSariBuddy' };
-export const dynamic = 'force-dynamic';
+
+type ProductRow = { id: string; name: string; stock_quantity: number | string; unit: string; low_stock_threshold: number | string; is_active: boolean; purchase_price: number | string };
+type LogRow = { id: string; product_id: string; movement_type: string; quantity_change: number | string; previous_quantity: number | string; resulting_quantity: number | string; notes: string | null; created_at: string; product: { name: string; unit: string } | { name: string; unit: string }[] | null };
 
 export default async function InventoryPage({
   searchParams,
@@ -38,13 +42,13 @@ export default async function InventoryPage({
 
   const { data: logs } = await logsQuery;
 
-  const normalizedProducts = (products ?? []).map((p: any) => ({
+  const normalizedProducts = ((products ?? []) as unknown as ProductRow[]).map((p) => ({
     ...p,
     stock_quantity: toNumber(p.stock_quantity),
     low_stock_threshold: toNumber(p.low_stock_threshold),
     purchase_price: toNumber(p.purchase_price),
   }));
-  const normalizedLogs = (logs ?? []).map((l: any) => ({
+  const normalizedLogs = ((logs ?? []) as unknown as LogRow[]).map((l) => ({
     ...l,
     quantity_change: toNumber(l.quantity_change),
     previous_quantity: toNumber(l.previous_quantity),

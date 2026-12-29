@@ -57,7 +57,8 @@ export async function adjustStockAction(_prev: SimpleActionState, formData: Form
   if (!['Manual Adjustment', 'Damaged Item'].includes(movement_type)) {
     return { ok: false, message: 'Please choose a valid adjustment type.' };
   }
-  if (!Number.isFinite(quantity) || quantity <= 0) return { ok: false, message: 'Quantity must be greater than zero.' };
+  if (!Number.isFinite(quantity) || quantity === 0) return { ok: false, message: 'Quantity must not be zero.' };
+  if (movement_type === 'Damaged Item' && quantity < 0) return { ok: false, message: 'For damaged items, enter the quantity to remove.' };
   if (!notes) return { ok: false, message: 'Reason is required for manual adjustments.' };
 
   const { error } = await supabase.rpc('apply_inventory_movement', {
@@ -76,3 +77,4 @@ export async function adjustStockAction(_prev: SimpleActionState, formData: Form
   revalidatePath('/dashboard');
   return { ok: true, message: 'Inventory adjustment saved.' };
 }
+

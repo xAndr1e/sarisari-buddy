@@ -7,6 +7,13 @@ export type SaleActionState = { ok: boolean; message: string; saleId?: string; t
 export const initialSaleActionState: SaleActionState = { ok: false, message: '' };
 
 type CartItemInput = { product_id: string; quantity: number; unit_price: number };
+type CreateSaleRpcResult = {
+  sale_id?: string;
+  transaction_number?: string;
+  change_amount?: number;
+  total_amount?: number;
+  duplicate?: boolean;
+};
 
 export async function createSaleAction(_prev: SaleActionState, formData: FormData): Promise<SaleActionState> {
   const { supabase, store } = await requireStore();
@@ -16,7 +23,7 @@ export async function createSaleAction(_prev: SaleActionState, formData: FormDat
 
   let items: CartItemInput[];
   try {
-    items = JSON.parse(itemsRaw);
+    items = JSON.parse(itemsRaw) as CartItemInput[];
   } catch {
     return { ok: false, message: 'Invalid cart data. Please try again.' };
   }
@@ -44,7 +51,7 @@ export async function createSaleAction(_prev: SaleActionState, formData: FormDat
     return { ok: false, message: error.message || 'Could not record sale.' };
   }
 
-  const result = data as any;
+  const result = (data ?? {}) as CreateSaleRpcResult;
   revalidatePath('/dashboard');
   revalidatePath('/sales');
   revalidatePath('/products');
@@ -54,11 +61,11 @@ export async function createSaleAction(_prev: SaleActionState, formData: FormDat
 
   return {
     ok: true,
-    message: result?.duplicate ? 'This sale was already recorded.' : 'Sale recorded successfully.',
-    saleId: result?.sale_id,
-    transactionNumber: result?.transaction_number,
-    change: Number(result?.change_amount ?? 0),
-    total: Number(result?.total_amount ?? 0),
+    message: result.duplicate ? 'This sale was already recorded.' : 'Sale recorded successfully.',
+    saleId: result.sale_id,
+    transactionNumber: result.transaction_number,
+    change: Number(result.change_amount ?? 0),
+    total: Number(result.total_amount ?? 0),
   };
 }
 

@@ -1,10 +1,27 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { ProductsManager } from '@/features/products/ProductsManager';
 import { toNumber } from '@/lib/utils/format';
 
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Products | SariSariBuddy' };
-export const dynamic = 'force-dynamic';
+
+type ProductRow = {
+  id: string;
+  store_id: string;
+  category_id: string | null;
+  name: string;
+  purchase_price: number | string;
+  selling_price: number | string;
+  stock_quantity: number | string;
+  unit: string;
+  low_stock_threshold: number | string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  category: { id: string; name: string } | { id: string; name: string }[] | null;
+};
 
 export default async function ProductsPage({
   searchParams,
@@ -34,7 +51,7 @@ export default async function ProductsPage({
     supabase.from('categories').select('id,name').eq('store_id', store.id).order('name'),
   ]);
 
-  let list = (products ?? []).map((p: any) => ({
+  let list = ((products ?? []) as unknown as ProductRow[]).map((p) => ({
     ...p,
     purchase_price: toNumber(p.purchase_price),
     selling_price: toNumber(p.selling_price),

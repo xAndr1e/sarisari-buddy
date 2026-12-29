@@ -1,10 +1,13 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { SalesPos } from '@/features/sales/SalesPos';
 import { toNumber } from '@/lib/utils/format';
 
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Sales Tally | SariSariBuddy' };
-export const dynamic = 'force-dynamic';
+
+type ProductRow = { id: string; name: string; category_id: string | null; selling_price: number | string; stock_quantity: number | string; unit: string; is_active: boolean; image_url: string | null };
 
 export default async function SalesPage() {
   const { supabase, store } = await requireStore();
@@ -18,7 +21,7 @@ export default async function SalesPage() {
     supabase.from('categories').select('id,name').eq('store_id', store.id).order('name'),
   ]);
 
-  const normalized = (products ?? []).map((p: any) => ({
+  const normalized = ((products ?? []) as unknown as ProductRow[]).map((p) => ({
     ...p,
     selling_price: toNumber(p.selling_price),
     stock_quantity: toNumber(p.stock_quantity),

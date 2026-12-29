@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { createCategoryAction, createProductAction, initialSimpleActionState, toggleProductActiveAction, updateCategoryAction, updateProductAction } from '@/actions/store';
+import { createCategoryAction, createProductAction, initialSimpleActionState, toggleProductActiveAction, updateProductAction } from '@/actions/store';
 import { formatPeso } from '@/lib/utils/format';
 
 type Category = { id: string; name: string };
@@ -213,3 +213,4 @@ export function ProductsManager({
     </div>
   );
 }
+

@@ -1,10 +1,13 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStore } from '@/lib/server/auth';
 import { formatPeso, manilaDateString, toNumber } from '@/lib/utils/format';
 
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Dashboard | SariSariBuddy' };
-export const dynamic = 'force-dynamic';
+
+type BestSellerRow = { product_name: string; quantity: number | string };
 
 export default async function DashboardPage() {
   const { supabase, store } = await requireStore();
@@ -33,7 +36,6 @@ export default async function DashboardPage() {
   const salesToday = salesRes.data ?? [];
   const todaySalesTotal = salesToday.reduce((sum, s) => sum + toNumber(s.total_amount), 0);
 
-  // Estimated gross profit for today's completed sales: sum((unit_price-unit_cost)*qty)
   let todayProfit = 0;
   if (salesToday.length > 0) {
     const ids = salesToday.map((s) => s.id);
@@ -47,7 +49,6 @@ export default async function DashboardPage() {
     }, 0);
   }
 
-  // Best sellers (completed sales, all-time lightweight): top 5 by qty
   const { data: bestSellerRows } = await supabase
     .from('sale_items')
     .select('product_name,quantity,sale_id, sales!inner(store_id,status)')
@@ -56,13 +57,10 @@ export default async function DashboardPage() {
     .limit(500);
 
   const bestMap = new Map<string, number>();
-  for (const row of bestSellerRows ?? []) {
-    const key = (row as any).product_name as string;
-    bestMap.set(key, (bestMap.get(key) ?? 0) + toNumber((row as any).quantity));
+  for (const row of (bestSellerRows ?? []) as unknown as BestSellerRow[]) {
+    bestMap.set(row.product_name, (bestMap.get(row.product_name) ?? 0) + toNumber(row.quantity));
   }
-  const bestSellers = Array.from(bestMap.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 5);
+  const bestSellers = Array.from(bestMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
   const stats = [
     { label: "Today's Sales", value: formatPeso(todaySalesTotal) },

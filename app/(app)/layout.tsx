@@ -1,4 +1,6 @@
-﻿import { requireStore } from '@/lib/server/auth';
+﻿export const instant = false;
+
+import { requireStore } from '@/lib/server/auth';
 import { AppShell } from '@/components/layout/AppShell';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -10,3 +12,4 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     </AppShell>
   );
 }
+

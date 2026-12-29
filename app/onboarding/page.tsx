@@ -1,10 +1,11 @@
-﻿import type { Metadata } from 'next';
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getCurrentStore } from '@/lib/server/auth';
 import { OnboardingForm } from '@/features/onboarding/OnboardingForm';
 
+export const instant = false;
+
 export const metadata: Metadata = { title: 'Set up your store | SariSariBuddy' };
-export const dynamic = 'force-dynamic';
 
 export default async function OnboardingPage() {
   const { store, profile } = await getCurrentStore();
