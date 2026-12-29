@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { closeDayAction, initialCloseDayState } from '@/actions/reports';
+import { closeDayAction } from '@/actions/reports';
+import { initialCloseDayState } from '@/actions/action-state';
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -23,3 +24,4 @@ export function CloseDayForm({ businessDate }: { businessDate: string }) {
     </form>
   );
 }
+

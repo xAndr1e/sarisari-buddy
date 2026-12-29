@@ -1,4 +1,4 @@
-﻿-- SariSariBuddy MVP schema (review before applying)
+-- SariSariBuddy MVP schema (review before applying)
 -- Creates core store/POS tables, RLS policies, and atomic RPC functions.
 -- Safe to review in staging first. Uses IF NOT EXISTS / CREATE OR REPLACE where practical.
 
@@ -834,3 +834,6 @@ $$;
 revoke all on function public.apply_inventory_movement(uuid, uuid, text, numeric, text, uuid, numeric) from public;
 grant execute on function public.apply_inventory_movement(uuid, uuid, text, numeric, text, uuid, numeric) to authenticated;
 
+
+-- Reload PostgREST schema cache after creating tables/policies/RPCs.
+notify pgrst, 'reload schema';

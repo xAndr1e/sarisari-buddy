@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { adjustStockAction, initialSimpleActionState, restockAction } from '@/actions/inventory';
+import { adjustStockAction, restockAction } from '@/actions/inventory';
+import { initialSimpleActionState } from '@/actions/action-state';
 import { formatManilaDateTime, formatPeso } from '@/lib/utils/format';
 
 type Product = { id: string; name: string; stock_quantity: number; unit: string; low_stock_threshold: number; is_active: boolean; purchase_price: number };
@@ -147,3 +148,4 @@ export function InventoryManager({ products, logs, filters }: { products: Produc
     </div>
   );
 }
+

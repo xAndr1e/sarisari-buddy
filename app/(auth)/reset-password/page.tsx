@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { AuthLayout } from '@/features/auth/components/AuthLayout'
 import { ResetPasswordForm } from '@/features/auth/components/ResetPasswordForm'
 import { authStyles } from '@/features/auth/styles'
+import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
 export const instant = false
 
 export default async function ResetPasswordPage() {
+  await connection()
   const supabase = await createClient()
   const { data } = await supabase.auth.getClaims()
   const hasRecoverySession = Boolean(data?.claims)

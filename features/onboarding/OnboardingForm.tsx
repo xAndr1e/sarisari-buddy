@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { createStoreAction, initialSimpleActionState } from '@/actions/store';
+import { createStoreAction } from '@/actions/store';
+import { initialSimpleActionState } from '@/actions/action-state';
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -39,3 +40,4 @@ export function OnboardingForm() {
     </form>
   );
 }
+

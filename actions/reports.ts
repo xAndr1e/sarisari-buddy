@@ -3,9 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { requireStore } from '@/lib/server/auth';
 import { manilaDateString, toNumber } from '@/lib/utils/format';
-
-export type CloseDayState = { ok: boolean; message: string };
-export const initialCloseDayState: CloseDayState = { ok: false, message: '' };
+import type { CloseDayState } from '@/actions/action-state';
 
 export async function closeDayAction(_prev: CloseDayState, formData: FormData): Promise<CloseDayState> {
   const { supabase, store, user } = await requireStore();
@@ -57,7 +55,7 @@ export async function closeDayAction(_prev: CloseDayState, formData: FormData): 
     business_date: businessDate,
     total_revenue: totalRevenue,
     estimated_gross_profit: estimatedGrossProfit,
-    total_transactions: (sales ?? []).length,
+    total_transactions: saleRows.length,
     total_items_sold: totalItemsSold,
     closed_by: user.id,
     notes,
@@ -72,4 +70,3 @@ export async function closeDayAction(_prev: CloseDayState, formData: FormData): 
   revalidatePath('/dashboard');
   return { ok: true, message: `Daily closing saved for ${businessDate}.` };
 }
-

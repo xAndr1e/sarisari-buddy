@@ -2,9 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireStore } from '@/lib/server/auth';
-
-export type SimpleActionState = { ok: boolean; message: string };
-export const initialSimpleActionState: SimpleActionState = { ok: false, message: '' };
+import type { SimpleActionState } from '@/actions/action-state';
 
 function text(formData: FormData, key: string) {
   const v = formData.get(key);
@@ -77,4 +75,3 @@ export async function adjustStockAction(_prev: SimpleActionState, formData: Form
   revalidatePath('/dashboard');
   return { ok: true, message: 'Inventory adjustment saved.' };
 }
-

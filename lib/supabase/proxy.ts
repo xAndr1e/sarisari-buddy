@@ -1,4 +1,4 @@
-import { createServerClient } from '@supabase/ssr'
+﻿import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabaseConfig } from './config'
 
@@ -39,12 +39,6 @@ export async function updateSession(request: NextRequest) {
   const user = data?.claims
 
   const pathname = request.nextUrl.pathname
-  const isAuthRoute =
-    pathname.startsWith('/login') ||
-    pathname.startsWith('/register') ||
-    pathname.startsWith('/forgot-password') ||
-    pathname.startsWith('/reset-password') ||
-    pathname.startsWith('/auth')
 
   const protectedPrefixes = ['/dashboard', '/sales', '/products', '/inventory', '/transactions', '/reports', '/settings', '/onboarding']
   const isProtectedRoute = protectedPrefixes.some((p) => pathname === p || pathname.startsWith(`${p}/`))
@@ -57,20 +51,11 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // Redirect authenticated users away from auth pages, except reset-password
-  // (a recovery link creates a session that must be allowed to reach it).
-  if (
-    user &&
-    isAuthRoute &&
-    !pathname.startsWith('/auth') &&
-    !pathname.startsWith('/reset-password')
-  ) {
-    const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
-    url.search = ''
-    return NextResponse.redirect(url)
-  }
+  // Allow authenticated users to access login/register so they can recover from
+  // stale sessions (e.g. deleted user/store) by signing in again. The dashboard
+  // route remains protected and will route to onboarding when needed.
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.
   return supabaseResponse
 }
+

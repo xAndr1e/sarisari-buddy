@@ -2,7 +2,8 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { initialSettingsState, updateProfileAction, updateStoreSettingsAction } from '@/actions/settings';
+import { updateProfileAction, updateStoreSettingsAction } from '@/actions/settings';
+import { initialSettingsState } from '@/actions/action-state';
 import type { Store } from '@/types/domain';
 
 const inputCls = 'h-11 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20';
@@ -43,3 +44,4 @@ export function ProfileSettingsForm({ fullName, email }: { fullName: string; ema
     </form>
   );
 }
+

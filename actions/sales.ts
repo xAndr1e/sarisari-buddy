@@ -2,9 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireStore } from '@/lib/server/auth';
-
-export type SaleActionState = { ok: boolean; message: string; saleId?: string; transactionNumber?: string; change?: number; total?: number };
-export const initialSaleActionState: SaleActionState = { ok: false, message: '' };
+import type { SaleActionState } from '@/actions/action-state';
 
 type CartItemInput = { product_id: string; quantity: number; unit_price: number };
 type CreateSaleRpcResult = {

@@ -2,9 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireStore } from '@/lib/server/auth';
-
-export type SettingsState = { ok: boolean; message: string };
-export const initialSettingsState: SettingsState = { ok: false, message: '' };
+import type { SettingsState } from '@/actions/action-state';
 
 function text(formData: FormData, key: string) {
   const v = formData.get(key);

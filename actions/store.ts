@@ -2,12 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
-import { requireStore } from '@/lib/server/auth';
-
-export type SimpleActionState = { ok: boolean; message: string };
-
-export const initialSimpleActionState: SimpleActionState = { ok: false, message: '' };
+import { getCurrentProfile, getCurrentStore, requireStore } from '@/lib/server/auth';
+import type { SimpleActionState } from '@/actions/action-state';
 
 function text(formData: FormData, key: string) {
   const v = formData.get(key);
@@ -20,9 +16,9 @@ function num(formData: FormData, key: string) {
 }
 
 export async function createStoreAction(_prev: SimpleActionState, formData: FormData): Promise<SimpleActionState> {
-  const supabase = await createClient();
-  const { data: userRes } = await supabase.auth.getUser();
-  if (!userRes.user) return { ok: false, message: 'Please log in to continue.' };
+  // Ensures the current auth user is signed in and has a profiles row before
+  // the RPC inserts a store_members row (which references profiles.id).
+  const { supabase } = await getCurrentProfile();
 
   const name = text(formData, 'name');
   const address = text(formData, 'address');
@@ -36,6 +32,18 @@ export async function createStoreAction(_prev: SimpleActionState, formData: Form
   if (error) return { ok: false, message: error.message || 'Could not create store.' };
   if (!data) return { ok: false, message: 'Store was not created. Please try again.' };
 
+  // Verify the new membership/store is visible under RLS before redirecting,
+  // otherwise the dashboard guard would silently bounce back to onboarding.
+  const { store } = await getCurrentStore();
+  if (!store) {
+    return {
+      ok: false,
+      message:
+        'Store was created but could not be read. Apply the latest store-access migration and reload the PostgREST schema cache, then try again.',
+    };
+  }
+
+  revalidatePath('/onboarding');
   revalidatePath('/dashboard');
   redirect('/dashboard');
 }
