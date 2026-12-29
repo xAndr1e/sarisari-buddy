@@ -4,17 +4,20 @@ import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createSaleAction } from '@/actions/sales';
 import { formatPeso, roundMoney } from '@/lib/utils/format';
+import { PaginationControls } from '@/components/ui/PaginatedTable';
 
 type Product = { id: string; name: string; category_id: string | null; selling_price: number; stock_quantity: number; unit: string; image_url: string | null };
 type Category = { id: string; name: string };
 type CartLine = { product_id: string; name: string; unit: string; quantity: number; unit_price: number; stock_available: number };
 
 const inputCls = 'h-11 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20';
+const PRODUCTS_PER_PAGE = 12;
 
 export function SalesPos({ products, categories }: { products: Product[]; categories: Category[] }) {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('');
+  const [productPage, setProductPage] = useState(1);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cashReceived, setCashReceived] = useState('');
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -30,6 +33,13 @@ export function SalesPos({ products, categories }: { products: Product[]; catego
       return true;
     });
   }, [products, query, category]);
+
+  const productPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE));
+  const currentProductPage = Math.min(productPage, productPages);
+  const visibleProducts = filtered.slice(
+    (currentProductPage - 1) * PRODUCTS_PER_PAGE,
+    currentProductPage * PRODUCTS_PER_PAGE
+  );
 
   const total = roundMoney(cart.reduce((sum, l) => sum + l.quantity * l.unit_price, 0));
   const cash = Number(cashReceived);
@@ -118,11 +128,11 @@ export function SalesPos({ products, categories }: { products: Product[]; catego
           <div className="grid gap-3 md:grid-cols-[1fr_220px]">
             <label className="text-sm">
               <span className="mb-1 block font-medium text-ink">Search products</span>
-              <input value={query} onChange={(e) => setQuery(e.target.value)} className={inputCls} placeholder="Type product name" />
+              <input value={query} onChange={(e) => { setQuery(e.target.value); setProductPage(1); }} className={inputCls} placeholder="Type product name" />
             </label>
             <label className="text-sm">
               <span className="mb-1 block font-medium text-ink">Category</span>
-              <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls}>
+              <select value={category} onChange={(e) => { setCategory(e.target.value); setProductPage(1); }} className={inputCls}>
                 <option value="">All categories</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
@@ -135,7 +145,7 @@ export function SalesPos({ products, categories }: { products: Product[]; catego
             <div className="col-span-full rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
               No active products found. Add products first in the Products page.
             </div>
-          ) : filtered.map((p) => {
+          ) : visibleProducts.map((p) => {
             const out = p.stock_quantity <= 0;
             return (
               <button
@@ -157,6 +167,17 @@ export function SalesPos({ products, categories }: { products: Product[]; catego
             );
           })}
         </div>
+
+        <PaginationControls
+          start={filtered.length === 0 ? 0 : (currentProductPage - 1) * PRODUCTS_PER_PAGE + 1}
+          end={Math.min(currentProductPage * PRODUCTS_PER_PAGE, filtered.length)}
+          total={filtered.length}
+          current={currentProductPage}
+          totalPages={productPages}
+          label="products"
+          onPageChange={setProductPage}
+          className="rounded-2xl border border-line bg-surface"
+        />
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-4 shadow-sm xl:sticky xl:top-6 xl:h-fit">

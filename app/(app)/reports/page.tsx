@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { requireStore } from '@/lib/server/auth';
 import { formatManilaDate, formatPeso, manilaDateString, toNumber } from '@/lib/utils/format';
 import { CloseDayForm } from '@/features/reports/CloseDayForm';
+import { PaginatedTable } from '@/components/ui/PaginatedTable';
 
 
 export const metadata: Metadata = { title: 'Daily Reports | SariSariBuddy' };
@@ -99,26 +100,24 @@ async function ReportsPageContent({ searchParams }: { searchParams: Promise<{ da
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(320px,1fr)]">
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg font-semibold text-ink">Sales breakdown by product ({formatManilaDate(date)})</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="data-table min-w-full text-sm">
-              <thead><tr>
-                <th>Product</th>
-                <th>Qty sold</th>
-                <th>Revenue</th>
-                <th>Est. profit</th>
-              </tr></thead>
-              <tbody className="divide-y divide-line">
-                {breakdown.length === 0 ? <tr><td colSpan={4} className="px-3 py-8 text-center text-muted">No completed sales for this date.</td></tr> : breakdown.map((r) => (
-                  <tr key={r.name}>
-                    <td className="px-3 py-3 font-medium text-ink">{r.name}</td>
-                    <td className="px-3 py-3 text-muted">{r.qty}</td>
-                    <td className="px-3 py-3">{formatPeso(r.revenue)}</td>
-                    <td className="px-3 py-3 text-green-700">{formatPeso(r.profit)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PaginatedTable className="mt-4" pageSize={10} label="products">
+          <thead><tr>
+            <th>Product</th>
+            <th>Qty sold</th>
+            <th>Revenue</th>
+            <th>Est. profit</th>
+          </tr></thead>
+          <tbody className="divide-y divide-line">
+            {breakdown.length === 0 ? <tr><td colSpan={4} className="px-3 py-8 text-center text-muted">No completed sales for this date.</td></tr> : breakdown.map((r) => (
+              <tr key={r.name}>
+                <td className="px-3 py-3 font-medium text-ink">{r.name}</td>
+                <td className="px-3 py-3 text-muted">{r.qty}</td>
+                <td className="px-3 py-3">{formatPeso(r.revenue)}</td>
+                <td className="px-3 py-3 text-green-700">{formatPeso(r.profit)}</td>
+              </tr>
+            ))}
+          </tbody>
+          </PaginatedTable>
         </section>
 
         <section className="rounded-2xl border border-line bg-surface p-5">
@@ -137,30 +136,28 @@ async function ReportsPageContent({ searchParams }: { searchParams: Promise<{ da
 
       <section className="rounded-2xl border border-line bg-surface p-5">
         <h2 className="font-display text-lg font-semibold text-ink">Previous daily closings</h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className="data-table min-w-full text-sm">
-            <thead><tr>
-              <th>Date</th>
-              <th>Revenue</th>
-              <th>Est. profit</th>
-              <th>Transactions</th>
-              <th>Items sold</th>
-              <th>Closed at</th>
-            </tr></thead>
-            <tbody className="divide-y divide-line">
-              {closingRows.length === 0 ? <tr><td colSpan={6} className="px-3 py-8 text-center text-muted">No closing records yet.</td></tr> : closingRows.map((c) => (
-                <tr key={c.id}>
-                  <td className="px-3 py-3 font-medium text-ink">{c.business_date}</td>
-                  <td className="px-3 py-3">{formatPeso(toNumber(c.total_revenue))}</td>
-                  <td className="px-3 py-3 text-green-700">{formatPeso(toNumber(c.estimated_gross_profit))}</td>
-                  <td className="px-3 py-3 text-muted">{c.total_transactions}</td>
-                  <td className="px-3 py-3 text-muted">{toNumber(c.total_items_sold)}</td>
-                  <td className="px-3 py-3 text-muted">{formatManilaDate(c.business_date)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PaginatedTable className="mt-4" pageSize={10} label="closings">
+        <thead><tr>
+          <th>Date</th>
+          <th>Revenue</th>
+          <th>Est. profit</th>
+          <th>Transactions</th>
+          <th>Items sold</th>
+          <th>Closed at</th>
+        </tr></thead>
+        <tbody className="divide-y divide-line">
+          {closingRows.length === 0 ? <tr><td colSpan={6} className="px-3 py-8 text-center text-muted">No closing records yet.</td></tr> : closingRows.map((c) => (
+            <tr key={c.id}>
+              <td className="px-3 py-3 font-medium text-ink">{c.business_date}</td>
+              <td className="px-3 py-3">{formatPeso(toNumber(c.total_revenue))}</td>
+              <td className="px-3 py-3 text-green-700">{formatPeso(toNumber(c.estimated_gross_profit))}</td>
+              <td className="px-3 py-3 text-muted">{c.total_transactions}</td>
+              <td className="px-3 py-3 text-muted">{toNumber(c.total_items_sold)}</td>
+              <td className="px-3 py-3 text-muted">{formatManilaDate(c.business_date)}</td>
+            </tr>
+          ))}
+        </tbody>
+        </PaginatedTable>
       </section>
     </div>
   );

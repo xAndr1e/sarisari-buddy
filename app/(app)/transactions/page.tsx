@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStore } from '@/lib/server/auth';
 import { formatManilaDateTime, formatPeso, toNumber } from '@/lib/utils/format';
+import { PaginatedTable } from '@/components/ui/PaginatedTable';
 
 
 export const metadata: Metadata = { title: 'Transactions | SariSariBuddy' };
@@ -63,38 +64,36 @@ async function TransactionsPageContent({
       </form>
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="overflow-x-auto">
-          <table className="data-table min-w-full text-sm">
-            <thead>
-              <tr>
-                <th>Transaction</th>
-                <th>Date</th>
-                <th>Total</th>
-                <th>Cash</th>
-                <th>Change</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {rows.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-muted">No transactions found.</td></tr>
-              ) : rows.map((s) => (
-                <tr key={s.id}>
-                  <td className="px-4 py-3 font-medium text-ink">{s.transaction_number}</td>
-                  <td className="px-4 py-3 text-muted whitespace-nowrap">{formatManilaDateTime(s.created_at)}</td>
-                  <td className="px-4 py-3">{formatPeso(toNumber(s.total_amount))}</td>
-                  <td className="px-4 py-3 text-muted">{formatPeso(toNumber(s.cash_received))}</td>
-                  <td className="px-4 py-3 text-muted">{formatPeso(toNumber(s.change_amount))}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.status === 'Voided' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{s.status}</span>
-                  </td>
-                  <td className="px-4 py-3"><Link href={`/transactions/${s.id}`} className="font-medium text-brand-700 hover:underline">View</Link></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PaginatedTable pageSize={10} label="transactions">
+        <thead>
+          <tr>
+            <th>Transaction</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Cash</th>
+            <th>Change</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.length === 0 ? (
+            <tr><td colSpan={7} className="px-4 py-10 text-center text-muted">No transactions found.</td></tr>
+          ) : rows.map((s) => (
+            <tr key={s.id}>
+              <td className="px-4 py-3 font-medium text-ink">{s.transaction_number}</td>
+              <td className="px-4 py-3 text-muted whitespace-nowrap">{formatManilaDateTime(s.created_at)}</td>
+              <td className="px-4 py-3">{formatPeso(toNumber(s.total_amount))}</td>
+              <td className="px-4 py-3 text-muted">{formatPeso(toNumber(s.cash_received))}</td>
+              <td className="px-4 py-3 text-muted">{formatPeso(toNumber(s.change_amount))}</td>
+              <td className="px-4 py-3">
+                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${s.status === 'Voided' ? 'bg-red-50 text-red-700' : 'bg-green-50 text-green-700'}`}>{s.status}</span>
+              </td>
+              <td className="px-4 py-3"><Link href={`/transactions/${s.id}`} className="font-medium text-brand-700 hover:underline">View</Link></td>
+            </tr>
+          ))}
+        </tbody>
+        </PaginatedTable>
       </div>
     </div>
   );

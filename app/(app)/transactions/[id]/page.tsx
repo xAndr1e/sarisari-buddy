@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { requireStore } from '@/lib/server/auth';
 import { formatManilaDateTime, formatPeso, toNumber } from '@/lib/utils/format';
 import { VoidSaleForm } from '@/features/transactions/VoidSaleForm';
+import { PaginatedTable } from '@/components/ui/PaginatedTable';
 
 
 export const metadata: Metadata = { title: 'Transaction details | SariSariBuddy' };
@@ -49,28 +50,26 @@ async function TransactionDetailPageContent({ params }: { params: Promise<{ id: 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
         <section className="rounded-2xl border border-line bg-surface p-5">
           <h2 className="font-display text-lg font-semibold text-ink">Items sold</h2>
-          <div className="mt-4 overflow-x-auto">
-            <table className="data-table min-w-full text-sm">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Subtotal</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {rows.map((it) => (
-                  <tr key={it.id}>
-                    <td className="px-3 py-3 font-medium text-ink">{it.product_name}</td>
-                    <td className="px-3 py-3 text-muted">{toNumber(it.quantity)}</td>
-                    <td className="px-3 py-3 text-muted">{formatPeso(toNumber(it.unit_price))}</td>
-                    <td className="px-3 py-3 font-medium text-ink">{formatPeso(toNumber(it.subtotal))}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <PaginatedTable className="mt-4" pageSize={15} label="items">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Subtotal</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {rows.map((it) => (
+              <tr key={it.id}>
+                <td className="px-3 py-3 font-medium text-ink">{it.product_name}</td>
+                <td className="px-3 py-3 text-muted">{toNumber(it.quantity)}</td>
+                <td className="px-3 py-3 text-muted">{formatPeso(toNumber(it.unit_price))}</td>
+                <td className="px-3 py-3 font-medium text-ink">{formatPeso(toNumber(it.subtotal))}</td>
+              </tr>
+            ))}
+          </tbody>
+          </PaginatedTable>
         </section>
 
         <section className="space-y-4">

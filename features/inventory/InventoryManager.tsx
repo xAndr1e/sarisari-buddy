@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { adjustStockAction, restockAction } from '@/actions/inventory';
 import { initialSimpleActionState } from '@/actions/action-state';
 import { formatManilaDateTime, formatPeso } from '@/lib/utils/format';
+import { PaginatedTable } from '@/components/ui/PaginatedTable';
 
 type Product = { id: string; name: string; stock_quantity: number; unit: string; low_stock_threshold: number; is_active: boolean; purchase_price: number };
 type Log = { id: string; product_id: string; movement_type: string; quantity_change: number; previous_quantity: number; resulting_quantity: number; notes: string | null; created_at: string; product?: { name: string; unit: string } | null };
@@ -93,36 +94,34 @@ export function InventoryManager({ products, logs, filters }: { products: Produc
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
-          <table className="data-table min-w-full text-sm">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Product</th>
-                <th>Type</th>
-                <th>Change</th>
-                <th>Before</th>
-                <th>After</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {logs.length === 0 ? (
-                <tr><td colSpan={7} className="px-3 py-10 text-center text-muted">No inventory movements found.</td></tr>
-              ) : logs.map((l) => (
-                <tr key={l.id}>
-                  <td className="px-3 py-3 text-muted whitespace-nowrap">{formatManilaDateTime(l.created_at)}</td>
-                  <td className="px-3 py-3 font-medium text-ink">{l.product?.name ?? 'Product'}</td>
-                  <td className="px-3 py-3">{l.movement_type}</td>
-                  <td className={`px-3 py-3 font-medium ${l.quantity_change > 0 ? 'text-green-700' : 'text-red-600'}`}>{l.quantity_change > 0 ? '+' : ''}{l.quantity_change}</td>
-                  <td className="px-3 py-3 text-muted">{l.previous_quantity}</td>
-                  <td className="px-3 py-3 text-ink">{l.resulting_quantity}</td>
-                  <td className="px-3 py-3 text-muted">{l.notes ?? '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PaginatedTable className="mt-4" pageSize={10} label="movements">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Product</th>
+            <th>Type</th>
+            <th>Change</th>
+            <th>Before</th>
+            <th>After</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {logs.length === 0 ? (
+            <tr><td colSpan={7} className="px-3 py-10 text-center text-muted">No inventory movements found.</td></tr>
+          ) : logs.map((l) => (
+            <tr key={l.id}>
+              <td className="px-3 py-3 text-muted whitespace-nowrap">{formatManilaDateTime(l.created_at)}</td>
+              <td className="px-3 py-3 font-medium text-ink">{l.product?.name ?? 'Product'}</td>
+              <td className="px-3 py-3">{l.movement_type}</td>
+              <td className={`px-3 py-3 font-medium ${l.quantity_change > 0 ? 'text-green-700' : 'text-red-600'}`}>{l.quantity_change > 0 ? '+' : ''}{l.quantity_change}</td>
+              <td className="px-3 py-3 text-muted">{l.previous_quantity}</td>
+              <td className="px-3 py-3 text-ink">{l.resulting_quantity}</td>
+              <td className="px-3 py-3 text-muted">{l.notes ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+        </PaginatedTable>
       </section>
 
       <section className="rounded-2xl border border-line bg-surface p-5">

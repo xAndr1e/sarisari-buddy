@@ -18,6 +18,9 @@
   --sun-500: #eaa71a;
 
   --table-head: #f5f4ef;
+  --scrollbar-track: #f5f3ec;
+  --scrollbar-thumb: #cbe0d1;
+  --scrollbar-thumb-hover: #b4d2be;
 }
 
 @theme inline {
@@ -107,4 +110,33 @@ body {
 
 .data-table tbody tr:last-child td {
   border-bottom: 0;
+}
+
+/* Subtle green-tinted scrollbar across the app. */
+html {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
 }

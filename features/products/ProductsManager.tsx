@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { createCategoryAction, createProductAction, toggleProductActiveAction, updateProductAction } from '@/actions/store';
 import { initialSimpleActionState } from '@/actions/action-state';
 import { formatPeso } from '@/lib/utils/format';
+import { PaginatedTable } from '@/components/ui/PaginatedTable';
 
 type Category = { id: string; name: string };
 type Product = {
@@ -126,60 +127,58 @@ export function ProductsManager({
       )}
 
       <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="overflow-x-auto">
-          <table className="data-table min-w-full text-sm">
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Stock</th>
-                <th>Status</th>
-                <th>Actions</th>
+        <PaginatedTable pageSize={10} label="products">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Stock</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {products.length === 0 ? (
+            <tr><td colSpan={6} className="px-4 py-10 text-center text-muted">No products found. Add your first product to start using Sales Tally.</td></tr>
+          ) : products.map((p) => {
+            const low = p.is_active && p.stock_quantity > 0 && p.stock_quantity <= p.low_stock_threshold;
+            const out = p.stock_quantity <= 0;
+            return (
+              <tr key={p.id} className="align-top">
+                <td className="px-4 py-3">
+                  <p className="font-medium text-ink">{p.name}</p>
+                  <p className="text-xs text-muted">Cost: {formatPeso(p.purchase_price)} / {p.unit}</p>
+                </td>
+                <td className="px-4 py-3 text-muted">{p.category?.name ?? '—'}</td>
+                <td className="px-4 py-3 font-medium text-ink">{formatPeso(p.selling_price)}</td>
+                <td className="px-4 py-3">
+                  <span className={out ? 'text-red-600 font-medium' : low ? 'text-amber-700 font-medium' : 'text-ink'}>
+                    {p.stock_quantity} {p.unit}
+                  </span>
+                  {low ? <p className="text-xs text-amber-700">Low stock</p> : null}
+                  {out ? <p className="text-xs text-red-600">Out of stock</p> : null}
+                </td>
+                <td className="px-4 py-3">
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${p.is_active ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-600'}`}>
+                    {p.is_active ? 'Active' : 'Inactive'}
+                  </span>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className={btnSecondary} onClick={() => setEditingId(editingId === p.id ? null : p.id)}>{editingId === p.id ? 'Close' : 'Edit'}</button>
+                    <form action={toggleProductActiveAction}>
+                      <input type="hidden" name="id" value={p.id} />
+                      <input type="hidden" name="next" value={String(!p.is_active)} />
+                      <button type="submit" className={btnSecondary}>{p.is_active ? 'Deactivate' : 'Activate'}</button>
+                    </form>
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {products.length === 0 ? (
-                <tr><td colSpan={6} className="px-4 py-10 text-center text-muted">No products found. Add your first product to start using Sales Tally.</td></tr>
-              ) : products.map((p) => {
-                const low = p.is_active && p.stock_quantity > 0 && p.stock_quantity <= p.low_stock_threshold;
-                const out = p.stock_quantity <= 0;
-                return (
-                  <tr key={p.id} className="align-top">
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-ink">{p.name}</p>
-                      <p className="text-xs text-muted">Cost: {formatPeso(p.purchase_price)} / {p.unit}</p>
-                    </td>
-                    <td className="px-4 py-3 text-muted">{p.category?.name ?? '—'}</td>
-                    <td className="px-4 py-3 font-medium text-ink">{formatPeso(p.selling_price)}</td>
-                    <td className="px-4 py-3">
-                      <span className={out ? 'text-red-600 font-medium' : low ? 'text-amber-700 font-medium' : 'text-ink'}>
-                        {p.stock_quantity} {p.unit}
-                      </span>
-                      {low ? <p className="text-xs text-amber-700">Low stock</p> : null}
-                      {out ? <p className="text-xs text-red-600">Out of stock</p> : null}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${p.is_active ? 'bg-green-50 text-green-700' : 'bg-stone-100 text-stone-600'}`}>
-                        {p.is_active ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-2">
-                        <button type="button" className={btnSecondary} onClick={() => setEditingId(editingId === p.id ? null : p.id)}>{editingId === p.id ? 'Close' : 'Edit'}</button>
-                        <form action={toggleProductActiveAction}>
-                          <input type="hidden" name="id" value={p.id} />
-                          <input type="hidden" name="next" value={String(!p.is_active)} />
-                          <button type="submit" className={btnSecondary}>{p.is_active ? 'Deactivate' : 'Activate'}</button>
-                        </form>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+            );
+          })}
+        </tbody>
+        </PaginatedTable>
       </div>
 
       {editingId ? (() => {
