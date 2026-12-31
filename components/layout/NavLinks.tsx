@@ -20,7 +20,24 @@ export const navLinks = [
   { href: '/settings', label: 'Store Settings', icon: Settings },
 ];
 
-export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function Tooltip({ label }: { label: string }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 translate-x-1 whitespace-nowrap rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink opacity-0 shadow-lg transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+    >
+      {label}
+    </span>
+  );
+}
+
+export function NavLinks({
+  onNavigate,
+  compact = false,
+}: {
+  onNavigate?: () => void;
+  compact?: boolean;
+}) {
   const pathname = usePathname();
   return (
     <nav className="space-y-1" aria-label="Main navigation">
@@ -31,14 +48,18 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
             key={href}
             href={href}
             onClick={onNavigate}
-            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+            aria-label={compact ? label : undefined}
+            title={compact ? label : undefined}
+            className={`group relative flex min-h-11 items-center rounded-xl text-sm font-medium transition-colors ${
+              compact ? 'mx-auto w-11 justify-center' : 'gap-3 px-3'
+            } ${
               active
                 ? 'bg-brand-100 text-brand-800'
                 : 'text-muted hover:bg-brand-50 hover:text-brand-800'
             }`}
           >
-            <Icon className="h-4 w-4" aria-hidden="true" />
-            <span>{label}</span>
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {!compact ? <span>{label}</span> : <Tooltip label={label} />}
           </Link>
         );
       })}
@@ -47,16 +68,19 @@ export function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 // Static fallback for the prerendered shell so the sidebar renders immediately.
-export function NavLinksFallback() {
+export function NavLinksFallback({ compact = false }: { compact?: boolean }) {
   return (
     <nav className="space-y-1" aria-label="Main navigation">
       {navLinks.map(({ href, label, icon: Icon }) => (
         <span
           key={href}
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted"
+          aria-label={compact ? label : undefined}
+          className={`relative flex min-h-11 items-center rounded-xl text-sm font-medium text-muted ${
+            compact ? 'mx-auto w-11 justify-center' : 'gap-3 px-3'
+          }`}
         >
-          <Icon className="h-4 w-4" aria-hidden="true" />
-          <span>{label}</span>
+          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {!compact ? <span>{label}</span> : null}
         </span>
       ))}
     </nav>

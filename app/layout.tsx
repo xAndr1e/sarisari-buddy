@@ -16,6 +16,7 @@ const bricolage = Bricolage_Grotesque({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "SariSariBuddy | Your Sari-Sari Store, Made Easier",
   description:
     "SariSariBuddy helps Filipino sari-sari store owners track sales, manage inventory, and keep their store organized — all in one simple place.",

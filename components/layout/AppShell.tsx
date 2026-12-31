@@ -16,23 +16,56 @@ export function AppShell({
   identity: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   return (
     <div className="min-h-screen bg-background text-ink">
-      <div className="lg:grid lg:min-h-screen lg:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="hidden border-r border-line bg-surface lg:flex lg:flex-col lg:px-4 lg:py-5">
-          <div className="px-2 pb-6">
-            <Logo />
-            <p className="mt-1 text-[11px] font-medium tracking-wide text-muted">{APP_VERSION}</p>
-            {identity}
+      <div
+        className={`lg:grid lg:min-h-screen lg:items-start lg:transition-[grid-template-columns] lg:duration-300 lg:ease-out ${
+          collapsed ? 'lg:grid-cols-[80px_minmax(0,1fr)]' : 'lg:grid-cols-[280px_minmax(0,1fr)]'
+        }`}
+      >
+        <aside
+          id="desktop-sidebar"
+          className={`hidden border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:py-5 ${
+            collapsed ? 'lg:px-3' : 'lg:px-4'
+          }`}
+        >
+          <div className={`flex flex-col pb-6 ${collapsed ? 'items-center gap-3' : ''}`}>
+            <div
+              className={`flex w-full items-center ${
+                collapsed ? 'justify-center' : 'justify-between gap-2'
+              }`}
+            >
+              {!collapsed ? <Logo /> : null}
+              <button
+                type="button"
+                onClick={() => setCollapsed((value) => !value)}
+                aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                aria-expanded={!collapsed}
+                aria-controls="desktop-sidebar"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-background text-ink transition-colors hover:bg-brand-50 hover:text-brand-800"
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            {collapsed ? <Logo compact /> : null}
+            {!collapsed ? (
+              <div className="px-2">
+                <p className="mt-1 text-[11px] font-medium tracking-wide text-muted">
+                  {APP_VERSION}
+                </p>
+                {identity}
+              </div>
+            ) : null}
           </div>
-          <div className="flex-1">
-            <Suspense fallback={<NavLinksFallback />}>
-              <NavLinks />
+          <div className="min-h-0 flex-1">
+            <Suspense fallback={<NavLinksFallback compact={collapsed} />}>
+              <NavLinks compact={collapsed} />
             </Suspense>
           </div>
-          <div className="border-t border-line pt-4">
-            <LogoutButton />
+          <div className={`pt-4 ${collapsed ? '' : 'border-t border-line'}`}>
+            <LogoutButton compact={collapsed} />
           </div>
         </aside>
 
@@ -54,7 +87,9 @@ export function AppShell({
             {open ? (
               <div id="mobile-nav" className="border-t border-line bg-surface px-4 py-4">
                 <div className="mb-4">
-                  <p className="mb-2 text-[11px] font-medium tracking-wide text-muted">{APP_VERSION}</p>
+                  <p className="mb-2 text-[11px] font-medium tracking-wide text-muted">
+                    {APP_VERSION}
+                  </p>
                   {identity}
                 </div>
                 <Suspense fallback={<NavLinksFallback />}>

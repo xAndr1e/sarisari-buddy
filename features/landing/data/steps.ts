@@ -1,24 +1,29 @@
+import { ClipboardList, PackagePlus, Store, type LucideIcon } from "lucide-react";
+
 export interface Step {
   id: string;
   title: string;
   description: string;
+  icon: LucideIcon;
 }
 
 export const STEPS: readonly Step[] = [
   {
-    id: "set-up-store",
-    title: "Set Up Your Store",
-    description: "Create your account and enter your store information.",
+    id: "create-store",
+    title: "Create Your Store",
+    description: "Set up your store profile and preferences.",
+    icon: Store,
   },
   {
     id: "add-products",
     title: "Add Your Products",
-    description: "Add your products, prices, and available stock.",
+    description: "Organize products, prices, and starting inventory.",
+    icon: PackagePlus,
   },
   {
-    id: "track-sales",
-    title: "Track Your Sales",
-    description:
-      "Record daily transactions and monitor your store's performance.",
+    id: "record-sales",
+    title: "Record Your Sales",
+    description: "Start recording transactions and monitoring daily reports.",
+    icon: ClipboardList,
   },
 ];
