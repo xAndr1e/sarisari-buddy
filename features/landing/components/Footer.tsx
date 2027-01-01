@@ -68,7 +68,7 @@ export function Footer() {
         </div>
 
         <p className="mt-10 border-t border-line pt-6 text-sm text-muted">
-          <span suppressHydrationWarning>&copy; {year} SariSariBuddy. All rights reserved.</span>
+          <span suppressHydrationWarning>&copy; 2027 SariSariBuddy. All rights reserved.</span>
         </p>
       </Container>
     </footer>
